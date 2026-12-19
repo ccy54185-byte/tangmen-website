@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>唐门 SUGARDOOR | 以器载道，以门会友</title>
+  <link rel="icon" href="/seal.svg">
 <style>
 /* ═══════════════════════════════════════════════════════
    唐门官方网站 — 终极融合版
@@ -133,6 +134,16 @@ nav.show { opacity: 1; transform: translateY(0); }
 }
 
 .nav-item { position: relative; }
+#loginNavItem a { display: block; max-width: 130px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1150px) {
+  nav { padding: 0 20px; }
+  .nav-links { gap: 1px; }
+  .nav-links .nav-item > a, .nav-links .nav-item > button { padding-inline: 8px !important; }
+  #loginNavItem a { max-width: min(90px, 24vw); }
+}
+@media (max-width: 370px) {
+  nav .nav-mark { font-size: 11px; letter-spacing: .07em; gap: 5px; }
+}
 
 .nav-item > a, .nav-item > button {
   padding: 10px 14px;
@@ -878,7 +889,9 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
 
 /* ── 响应式 ──────────────────────────────────────────── */
 @media (max-width: 980px) {
-  .nav-links { display: none; }
+  .nav-links > .nav-item:not(#loginNavItem):not(#notifNavItem) { display: none; }
+  nav { padding: 0 18px; }
+  .nav-mark { font-size: 14px; }
   .origin-grid { grid-template-columns: 1fr; gap: 50px; }
   .rank-row { grid-template-columns: 1fr; gap: 8px; padding: 24px 12px; }
   .tab-panel.active { grid-template-columns: repeat(2, 1fr); }
@@ -959,7 +972,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
 .notif-panel {
   position: absolute;
   top: 100%;
-  right: -50px;
+  right: 0;
   width: 360px;
   max-height: 480px;
   background: var(--ink-2);
@@ -1234,8 +1247,8 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
 
 @media (max-width: 768px) {
   .notif-panel {
-    width: 300px;
-    right: -20px;
+    width: min(310px, calc(100vw - 24px));
+    right: -6px;
   }
   
   .apply-modal {
@@ -1342,10 +1355,10 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
     <div class="nav-item"><a href="firelotus.html" class="nav-cta nav-cta-fire">购买新品</a></div>
     <div class="nav-item"><a href="#join" class="nav-cta">加入唐门</a></div>
     <div class="nav-item" id="loginNavItem">
-      <a href="login.html" class="nav-cta">登录</a>
+      <a href="/login" class="nav-cta">登录</a>
     </div>
     <div class="nav-item" id="notifNavItem" style="display:none;">
-      <button type="button" id="notifBell" class="notif-bell-btn" onclick="toggleNotifPanel()">
+      <button type="button" aria-label="通知" id="notifBell" class="notif-bell-btn" onclick="toggleNotifPanel()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
       </button>
@@ -1839,7 +1852,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── 3D视差效果 ────────────────────────────────────
   const scene3D = document.getElementById('scene-3d');
 
-  window.addEventListener('mousemove', (e) => {
+  if (scene3D) window.addEventListener('mousemove', (e) => {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const mouseX = (e.clientX / w) - 0.5;
@@ -1853,7 +1866,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // 移动端陀螺仪
-  if (window.DeviceOrientationEvent) {
+  if (scene3D && window.DeviceOrientationEvent) {
     window.addEventListener('deviceorientation', (event) => {
       let gamma = event.gamma;
       let beta = event.beta;
@@ -1922,6 +1935,8 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 
+  let signedIn = false;
+
   // ── 通知系统 ──────────────────────────────────────
   let notifPanelOpen = false;
   let notifications = [];
@@ -1949,13 +1964,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 加载通知
   async function loadNotifications() {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+    if (!signedIn) return;
 
     try {
-      const response = await fetch('/api/notifications', {
-        headers: { 'Authorization': 'Bearer ' + token }
-      });
+      const response = await fetch('/api/notifications');
+      if (response.status === 401) {
+        updateLogin(null);
+        return;
+      }
       const data = await response.json();
 
       if (data.success) {
@@ -2058,16 +2074,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 标记全部已读
   async function markAllRead() {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+    if (!signedIn) return;
 
     try {
       await fetch('/api/notifications', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mark_all: true })
       });
       loadNotifications();
@@ -2078,16 +2090,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 处理保人操作
   async function handleGuarantorAction(applicationId, action, notificationId) {
-    const token = localStorage.getItem('token');
-    if (!token) return;
+    if (!signedIn) return;
 
     try {
       const response = await fetch('/api/guarantor', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ application_id: applicationId, action })
       });
 
@@ -2096,10 +2104,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 标记该通知已读
         await fetch('/api/notifications', {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ notification_id: notificationId })
         });
         loadNotifications();
@@ -2113,9 +2118,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 打开申请弹窗
   function openApplyModal() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      window.location.href = 'login.html';
+    if (!signedIn) {
+      window.location.href = '/login';
       return;
     }
     document.getElementById('applyModal').classList.add('show');
@@ -2128,9 +2132,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 提交申请
   async function submitApplication() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      window.location.href = 'login.html';
+    if (!signedIn) {
+      window.location.href = '/login';
       return;
     }
 
@@ -2140,10 +2143,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const response = await fetch('/api/applications', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ guarantor_name: guarantorName, reason })
       });
 
@@ -2164,8 +2164,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 定期刷新通知（每30秒）
   setInterval(() => {
-    const token = localStorage.getItem('token');
-    if (token) loadNotifications();
+    if (signedIn) loadNotifications();
   }, 30000);
 
 
@@ -2198,7 +2197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
       container.innerHTML = members.map(m => {
-        const avatarHtml = m.avatar_url
+        const avatarHtml = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(m.avatar_url)
           ? '<img src="' + escapeHtml(m.avatar_url) + '" alt="">'
           : '<span class="avatar-placeholder">' + escapeHtml(m.nickname.charAt(0)) + '</span>';
         return '<div class="member-card">' +
@@ -2228,9 +2227,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ── 身份登记 ──────────────────────────────────────
   function openRegisterModal() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      window.location.href = 'login.html';
+    if (!signedIn) {
+      window.location.href = '/login';
       return;
     }
     document.getElementById('registerModal').classList.add('show');
@@ -2241,9 +2239,8 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function submitRegistration() {
-    const token = localStorage.getItem('token');
-    if (!token) {
-      window.location.href = 'login.html';
+    if (!signedIn) {
+      window.location.href = '/login';
       return;
     }
     const role = document.getElementById('registerRole').value;
@@ -2253,10 +2250,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const response = await fetch('/api/members', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer ' + token
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ role, title, bio })
       });
       const data = await response.json();
@@ -2274,49 +2268,39 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // 加载成员并显示登记按钮
-  document.addEventListener('DOMContentLoaded', () => {
-    loadApprovedMembers();
-    const token = localStorage.getItem('token');
-    if (token) {
-      document.getElementById('registerBtn').style.display = 'inline-block';
-    }
-  });
-
-  // ── 登录状态检查 ──────────────────────────────────
-  async function checkLoginStatus() {
-    const token = localStorage.getItem('token');
-    const loginNavItem = document.getElementById('loginNavItem');
-    const notifNavItem = document.getElementById('notifNavItem');
-    
-    if (token) {
-      try {
-        const response = await fetch('/api/auth/me', {
-          headers: { 'Authorization': 'Bearer ' + token }
-        });
-        
-        const data = await response.json();
-        
-        if (data.success && data.user) {
-          // 已登录，显示用户信息
-          loginNavItem.innerHTML = '<a href="login.html" class="nav-cta">' + data.user.nickname + '</a>';
-          // 显示通知图标
-          notifNavItem.style.display = 'block';
-          // 加载通知
-          loadNotifications();
-        } else {
-          // token无效，清除
-          localStorage.removeItem('token');
-          localStorage.removeItem('user');
-          notifNavItem.style.display = 'none';
-        }
-      } catch (error) {
-        // 网络错误，保持登录按钮
-      }
-    } else {
-      notifNavItem.style.display = 'none';
+  function updateLogin(user) {
+    signedIn = Boolean(user);
+    const link = document.querySelector('#loginNavItem a');
+    link.textContent = user ? user.nickname : '登录';
+    link.title = user ? '我的账号 · ' + user.nickname : '登录或注册';
+    document.getElementById('registerBtn').style.display = signedIn ? 'inline-block' : 'none';
+    document.getElementById('notifNavItem').style.display = signedIn ? 'block' : 'none';
+    if (signedIn) loadNotifications();
+    else {
+      notifications = [];
+      renderNotifications();
+      closeApplyModal();
+      closeRegisterModal();
     }
   }
+
+  async function checkLoginStatus() {
+    try {
+      const response = await fetch('/api/auth/me');
+      const data = await response.json();
+      updateLogin(data.user);
+    } catch {
+      updateLogin(null);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadApprovedMembers();
+    checkLoginStatus();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) checkLoginStatus();
+  });
 </script>
 
 

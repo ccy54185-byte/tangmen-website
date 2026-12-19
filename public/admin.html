@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>管理后台 · 唐门 SUGARDOOR</title>
+  <link rel="icon" href="/seal.svg">
+  <link rel="stylesheet" href="/account.css">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand"><span>唐</span>SUGARDOOR</a>
+    <div class="links">
+      <a class="back" href="/"><svg><use href="/icons.svg#back"/></svg>返回首页</a>
+      <button id="signOut" hidden>退出后台</button>
+    </div>
+  </header>
+  <main id="lock" class="scene">
+    <div class="verse">
+      <p>一扇门，推开是江湖。</p>
+      <span>门内，是一群从未散场的人。</span>
+    </div>
+    <section class="panel">
+      <div class="ornament"><svg><use href="/icons.svg#mountains"/></svg></div>
+      <h1>管理后台</h1>
+      <form id="adminForm" method="post">
+        <div>
+          <label for="adminName">管理员账号</label>
+          <div class="control">
+            <svg><use href="/icons.svg#shield"/></svg>
+            <input id="adminName" value="admin" autocomplete="username" readonly>
+          </div>
+        </div>
+        <div>
+          <label for="password">超级管理员密码</label>
+          <div class="control">
+            <svg><use href="/icons.svg#lock"/></svg>
+            <input type="password" id="password" name="password" placeholder="请输入管理员密码" autocomplete="current-password" required>
+            <button type="button" class="eye" aria-label="显示密码"><svg><use href="/icons.svg#eye"/></svg></button>
+          </div>
+        </div>
+        <button type="submit" class="primary">进入后台<svg><use href="/icons.svg#arrow"/></svg></button>
+      </form>
+      <p class="message" aria-live="polite"></p>
+      <a class="admin-link" href="/login">返回会员登录</a>
+    </section>
+  </main>
+  <main id="desk" hidden>
+    <section class="heading">
+      <div>
+        <div class="eyebrow"><svg><use href="/icons.svg#shield"/></svg>超级管理员</div>
+        <h1>唐门管理后台</h1>
+      </div>
+      <div class="policy">
+        <div><strong>自动通过注册</strong><p id="policyText">仅对新提交的注册申请生效</p></div>
+        <button role="switch" aria-label="自动通过注册" id="auto" aria-checked="false" aria-describedby="policyText"></button>
+      </div>
+    </section>
+    <nav class="sections" aria-label="审核类型">
+      <button data-section="accounts" aria-pressed="true">账号注册</button>
+      <button data-section="applications" aria-pressed="false">入门申请</button>
+      <button data-section="members" aria-pressed="false">身份登记</button>
+      <button id="refresh" aria-label="刷新列表" title="刷新列表"><svg><use href="/icons.svg#refresh"/></svg></button>
+    </nav>
+    <div id="notice" class="message" role="status"></div>
+    <section class="ledger">
+      <div id="tools">
+        <div id="filters"></div>
+        <form id="searchForm" role="search">
+          <div class="control">
+            <svg><use href="/icons.svg#search"/></svg>
+            <input type="search" aria-label="搜索用户名或职位" id="search" placeholder="搜索用户名或职位" maxlength="30">
+          </div>
+        </form>
+      </div>
+      <p id="description" hidden></p>
+      <table>
+        <thead><tr id="columns"></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" hidden>暂无申请</p>
+      <div id="pagination" hidden>
+        <button id="previous">上一页</button>
+        <span id="page"></span>
+        <button id="next">下一页</button>
+      </div>
+    </section>
+  </main>
+  <dialog aria-labelledby="promptTitle">
+    <h2 id="promptTitle"></h2>
+    <p id="promptText"></p>
+    <form method="dialog">
+      <button value="cancel" autofocus>取消</button>
+      <button value="yes" id="confirm">确认</button>
+    </form>
+  </dialog>
+</body>
+</html>

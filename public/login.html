@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 唐门 SUGARDOOR</title>
+  <link rel="icon" href="/seal.svg">
+  <link rel="stylesheet" href="/account.css">
+  <script type="module" src="/login.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a href="/" class="brand"><span>唐</span>SUGARDOOR</a>
+    <a class="back" href="/"><svg><use href="/icons.svg#back"/></svg>返回首页</a>
+  </header>
+  <main class="scene">
+    <div class="verse">
+      <p>一扇门，推开是江湖。</p>
+      <span>门内，是一群从未散场的人。</span>
+    </div>
+    <section class="panel">
+      <div class="ornament"><svg><use href="/icons.svg#mountains"/></svg></div>
+      <h1 id="title">欢迎回来</h1>
+      <div id="guest">
+        <div class="tabs">
+          <button type="button" id="loginTab" aria-pressed="true">账号登录</button>
+          <button type="button" id="registerTab" aria-pressed="false">注册申请</button>
+        </div>
+        <form id="authForm" method="post">
+          <div>
+            <label for="nickname">用户名</label>
+            <div class="control">
+              <svg><use href="/icons.svg#person"/></svg>
+              <input id="nickname" name="nickname" autocomplete="username" placeholder="请输入用户名" required maxlength="20" autocapitalize="off" spellcheck="false">
+            </div>
+          </div>
+          <div>
+            <label for="password">密码</label>
+            <div class="control">
+              <svg><use href="/icons.svg#lock"/></svg>
+              <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required maxlength="1024">
+              <button type="button" class="eye" aria-label="显示密码"><svg><use href="/icons.svg#eye"/></svg></button>
+            </div>
+          </div>
+          <div id="positionGroup" hidden>
+            <label for="position">职位</label>
+            <div class="control">
+              <svg><use href="/icons.svg#badge"/></svg>
+              <input id="position" name="position" list="positions" placeholder="选择或填写你的职位" required maxlength="30" disabled>
+              <datalist id="positions">
+                <option value="外门弟子"></option><option value="内门弟子"></option>
+                <option value="长老"></option><option value="财政管理人员"></option>
+                <option value="道官"></option><option value="唐主"></option><option value="门主"></option>
+              </datalist>
+            </div>
+          </div>
+          <button class="primary" type="submit"><span id="action">登录</span><svg><use href="/icons.svg#arrow"/></svg></button>
+        </form>
+      </div>
+      <div id="profile" hidden>
+        <div id="avatar"></div>
+        <p id="job"></p>
+        <button class="pick" type="button">更换头像（最大 1 MB）</button>
+        <input type="file" id="avatarFile" accept="image/png,image/webp,image/jpeg,image/gif" hidden>
+        <a class="primary" href="/">进入唐门 <svg><use href="/icons.svg#arrow"/></svg></a>
+        <button id="logout" type="button" class="subtle">退出登录</button>
+      </div>
+      <p class="message" aria-live="polite"></p>
+      <a class="admin-link" href="/admin"><svg><use href="/icons.svg#shield"/></svg>管理后台</a>
+    </section>
+  </main>
+</body>
+</html>

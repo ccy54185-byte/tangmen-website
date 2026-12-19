@@ -1,0 +1,13 @@
+name = "tangmen-website"
+compatibility_date = "2026-05-01"
+main = "server/worker.js"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tangmen-users"
+database_id = "f09ebf8d-a35e-4b8e-924f-eea291818efe"

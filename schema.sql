@@ -58,3 +58,42 @@ CREATE INDEX IF NOT EXISTS idx_applications_applicant ON applications(applicant_
 CREATE INDEX IF NOT EXISTS idx_applications_guarantor ON applications(guarantor_id);
 CREATE INDEX IF NOT EXISTS idx_member_reg_user ON member_registrations(user_id);
 CREATE INDEX IF NOT EXISTS idx_member_reg_status ON member_registrations(status);
+
+-- 注册审核与首页公开的身份登记相互独立。重复执行本文件不会更改已审核的状态。
+CREATE TABLE IF NOT EXISTS account_reviews (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  position TEXT NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('pending', 'approved', 'rejected', 'revoked')),
+  reviewed_at DATETIME
+);
+CREATE INDEX IF NOT EXISTS idx_review_status ON account_reviews(status, user_id);
+
+-- 升级旧站时保留原有用户的登录资格。
+INSERT OR IGNORE INTO account_reviews(user_id, position, status, reviewed_at)
+SELECT u.id, COALESCE((
+  SELECT role FROM member_registrations
+  WHERE user_id = u.id AND status = 'approved' ORDER BY id DESC LIMIT 1
+), '未填写'), 'approved', u.created_at FROM users u;
+
+CREATE TABLE IF NOT EXISTS registration_settings (
+  id INTEGER PRIMARY KEY CHECK(id = 1),
+  auto_approve INTEGER NOT NULL CHECK(auto_approve IN (0, 1))
+);
+INSERT OR IGNORE INTO registration_settings VALUES (1, 0);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token_hash TEXT PRIMARY KEY,
+  scope TEXT NOT NULL CHECK(scope IN ('member', 'admin')),
+  user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL,
+  CHECK((scope = 'member' AND user_id IS NOT NULL) OR (scope = 'admin' AND user_id IS NULL))
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_sessions_expiry ON sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS auth_limits (
+  bucket TEXT PRIMARY KEY,
+  attempts INTEGER NOT NULL,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_limits_expiry ON auth_limits(expires_at);
