@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>唐门 SUGARDOOR | 以器载道，以门会友</title>
+<style>
+:root {
+  --ink: #0b0b0d;
+  --ink-2: #141416;
+  --ink-3: #1b1b1e;
+  --paper: #f5f5f7;
+  --fire: #e63946;
+  --fire-orange: #ff6b35;
+  --fire-gold: #f4a261;
+  --ember: #c1121f;
+  --gold: #c9a227;
+  --gold-soft: #e4c866;
+  --cinnabar: #a3272f;
+  --jade: #3d5849;
+  --jade-soft: #6c8c76;
+  --muted: #86868b;
+  --muted-dark: #59564f;
+  --glass-bg: rgba(18, 18, 24, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.06);
+  --radius: 24px;
+  --transition: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  overflow-x: hidden;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: var(--fire); color: #fff; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Three.js 画布 */
+#threeCanvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════════════
+   苹果式 Liquid Glass 液态玻璃系统
+   ═══════════════════════════════════════════════════════ */
+
+/* 液态玻璃粒子画布 */
+#glassParticles {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 999;
+  pointer-events: none;
+}
+
+/* 液态玻璃基础 — 三层折射 */
+.lg {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 50%, rgba(255,255,255,0.06) 100%),
+    linear-gradient(180deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.01) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.1);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* 折射层 — 模拟光线穿过玻璃的色散 */
+.lg::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 120% 80% at var(--lg-x, 30%) var(--lg-y, 20%),
+      rgba(255,255,255,0.15) 0%,
+      rgba(255,255,255,0.05) 30%,
+      transparent 60%),
+    radial-gradient(ellipse 80% 120% at calc(100% - var(--lg-x, 30%)) calc(100% - var(--lg-y, 20%)),
+      rgba(230,57,70,0.04) 0%,
+      transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.lg:hover::before,
+.lg.lg-active::before {
+  opacity: 1;
+}
+
+/* 边缘高光 — 玻璃边缘折射光 */
+.lg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(135deg,
+      rgba(255,255,255,0.12) 0%,
+      transparent 20%,
+      transparent 80%,
+      rgba(255,255,255,0.06) 100%);
+  pointer-events: none;
+  z-index: 1;
+  mask-image: linear-gradient(135deg,
+    black 0%, transparent 15%,
+    transparent 85%, black 100%);
+  -webkit-mask-image: linear-gradient(135deg,
+    black 0%, transparent 15%,
+    transparent 85%, black 100%);
+}
+
+/* 内容层 — 确保在玻璃之上 */
+.lg > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* 液态玻璃变体 */
+.lg-dark {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.04) 100%),
+    linear-gradient(180deg, rgba(18,18,24,0.6) 0%, rgba(11,11,13,0.7) 100%);
+  backdrop-filter: blur(50px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(50px) saturate(200%) brightness(1.05);
+  border-color: rgba(255,255,255,0.08);
+}
+
+.lg-fire {
+  background:
+    linear-gradient(135deg, rgba(230,57,70,0.08) 0%, rgba(255,107,53,0.04) 50%, rgba(244,162,97,0.06) 100%),
+    linear-gradient(180deg, rgba(18,18,24,0.5) 0%, rgba(11,11,13,0.6) 100%);
+  backdrop-filter: blur(45px) saturate(200%) brightness(1.08);
+  -webkit-backdrop-filter: blur(45px) saturate(200%) brightness(1.08);
+  border-color: rgba(230,57,70,0.15);
+}
+
+.lg-fire::before {
+  background:
+    radial-gradient(ellipse 120% 80% at var(--lg-x, 30%) var(--lg-y, 20%),
+      rgba(230,57,70,0.12) 0%,
+      rgba(255,107,53,0.05) 30%,
+      transparent 60%),
+    radial-gradient(ellipse 80% 120% at calc(100% - var(--lg-x, 30%)) calc(100% - var(--lg-y, 20%)),
+      rgba(244,162,97,0.06) 0%,
+      transparent 50%);
+}
+
+.lg-light {
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.1) 50%, rgba(255,255,255,0.2) 100%),
+    linear-gradient(180deg, rgba(245,245,247,0.7) 0%, rgba(235,235,237,0.8) 100%);
+  backdrop-filter: blur(40px) saturate(160%) brightness(1.15);
+  -webkit-backdrop-filter: blur(40px) saturate(160%) brightness(1.15);
+  border-color: rgba(255,255,255,0.4);
+}
+
+.lg-light::before {
+  background:
+    radial-gradient(ellipse 120% 80% at var(--lg-x, 30%) var(--lg-y, 20%),
+      rgba(255,255,255,0.4) 0%,
+      rgba(255,255,255,0.15) 30%,
+      transparent 60%);
+}
+
+/* 液态玻璃按钮 */
+.lg-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background:
+    linear-gradient(135deg, rgba(230,57,70,0.12) 0%, rgba(255,107,53,0.06) 100%);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(230,57,70,0.2);
+  border-radius: 12px;
+  color: var(--fire);
+  font-family: 'SF Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lg-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle 60px at var(--lg-x, 50%) var(--lg-y, 50%),
+      rgba(230,57,70,0.2) 0%,
+      transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.lg-btn:hover {
+  border-color: rgba(230,57,70,0.4);
+  box-shadow: 0 4px 20px rgba(230,57,70,0.15), inset 0 1px 0 rgba(255,255,255,0.1);
+  transform: translateY(-1px);
+}
+
+.lg-btn:hover::before { opacity: 1; }
+
+.lg-btn-primary {
+  background:
+    linear-gradient(135deg, rgba(230,57,70,0.3) 0%, rgba(255,107,53,0.2) 100%);
+  border-color: rgba(230,57,70,0.3);
+  color: #fff;
+}
+
+.lg-btn-primary:hover {
+  background:
+    linear-gradient(135deg, rgba(230,57,70,0.45) 0%, rgba(255,107,53,0.3) 100%);
+  box-shadow: 0 8px 32px rgba(230,57,70,0.25), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+/* 液态玻璃选项卡 */
+.lg-tab-bar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: rgba(18,18,24,0.4);
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.lg-tab {
+  position: relative;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'SF Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lg-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle 80px at var(--lg-x, 50%) var(--lg-y, 50%),
+      rgba(230,57,70,0.08) 0%,
+      transparent 100%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.lg-tab:hover {
+  color: var(--paper);
+}
+
+.lg-tab:hover::before { opacity: 1; }
+
+.lg-tab.active {
+  background:
+    linear-gradient(135deg, rgba(230,57,70,0.2) 0%, rgba(255,107,53,0.1) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(230,57,70,0.2);
+  color: var(--fire);
+  box-shadow: 0 2px 12px rgba(230,57,70,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+
+/* 液态玻璃卡片 — 滚动时粒子跟随 */
+.lg-card {
+  position: relative;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.03) 100%),
+    linear-gradient(180deg, rgba(18,18,24,0.5) 0%, rgba(11,11,13,0.6) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 32px;
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.lg-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 150% 100% at var(--lg-x, 50%) var(--lg-y, 0%),
+      rgba(255,255,255,0.08) 0%,
+      rgba(230,57,70,0.03) 25%,
+      transparent 60%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.lg-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(160deg,
+      rgba(255,255,255,0.1) 0%,
+      transparent 25%,
+      transparent 75%,
+      rgba(255,255,255,0.04) 100%);
+  pointer-events: none;
+  z-index: 1;
+  mask-image: linear-gradient(160deg, black 0%, transparent 20%, transparent 80%, black 100%);
+  -webkit-mask-image: linear-gradient(160deg, black 0%, transparent 20%, transparent 80%, black 100%);
+}
+
+.lg-card > * { position: relative; z-index: 2; }
+
+.lg-card:hover {
+  border-color: rgba(255,255,255,0.15);
+  transform: translateY(-4px);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.3),
+    0 0 40px rgba(230,57,70,0.05),
+    inset 0 1px 0 rgba(255,255,255,0.08);
+}
+
+.lg-card:hover::before { opacity: 1; }
+
+/* 液态玻璃下拉菜单 */
+.lg-dropdown {
+  position: absolute;
+  top: 100%; left: 0;
+  min-width: 240px;
+  padding: 8px;
+  background:
+    linear-gradient(180deg, rgba(30,30,36,0.85) 0%, rgba(20,20,24,0.9) 100%);
+  backdrop-filter: blur(60px) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(60px) saturate(200%) brightness(1.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  box-shadow:
+    0 24px 80px rgba(0,0,0,0.6),
+    0 0 1px rgba(255,255,255,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.05);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.96);
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+  z-index: 100;
+}
+
+.nav-item:hover .lg-dropdown {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.lg-dropdown a {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 14px; border-radius: 10px;
+  font-size: 13.5px; color: var(--paper); text-decoration: none;
+  transition: background 0.2s;
+}
+
+.lg-dropdown a:hover {
+  background: rgba(230,57,70,0.08);
+}
+
+.lg-dropdown a small {
+  font-family: 'SF Mono', monospace; font-size: 10px;
+  letter-spacing: 1px; color: var(--muted);
+}
+
+/* 液态玻璃导航 */
+.lg-nav {
+  background: rgba(11,11,13,0.4);
+  backdrop-filter: blur(40px) saturate(200%) brightness(1.05);
+  -webkit-backdrop-filter: blur(40px) saturate(200%) brightness(1.05);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.lg-nav.scrolled {
+  background: rgba(11,11,13,0.7);
+  border-bottom-color: rgba(230,57,70,0.1);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+}
+
+/* 粒子发射器 — 每个玻璃元素的粒子容器 */
+.lg-emitter {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.lg-particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+
+
+@media (prefers-reduced-motion: reduce) {
+  .lg::before, .lg::after,
+  .lg-card::before, .lg-card::after,
+  .lg-btn::before, .lg-tab::before,
+  .lg-particle {
+    display: none !important;
+  }
+  .lg, .lg-card, .lg-btn, .lg-tab, .lg-nav, .lg-dropdown {
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+  }
+}
+
+/* GPU 监视器 */
+.gpu-hud {
+  position: fixed;
+  top: 80px; right: 20px;
+  font-family: 'SF Mono', 'Cascadia Code', monospace;
+  font-size: 11px;
+  color: var(--fire);
+  z-index: 10000;
+  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(18,18,24,0.6) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 14px 18px;
+  line-height: 1.8;
+  min-width: 180px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.gpu-hud .label { color: var(--muted-dark); font-size: 9px; letter-spacing: 1px; }
+.gpu-hud .val { color: var(--fire-gold); font-weight: 700; }
+.gpu-hud .hot { color: #ff4444; }
+
+/* 画质选择器 */
+.quality-panel {
+  position: fixed; bottom: 60px; right: 24px; z-index: 10000;
+  display: flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(18,18,24,0.6) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 6px 10px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.quality-label {
+  font-family: 'SF Mono', monospace; font-size: 9px; letter-spacing: 1px;
+  color: var(--muted-dark); margin-right: 4px; white-space: nowrap;
+}
+.quality-btn {
+  position: relative;
+  font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 1px;
+  color: var(--muted-dark);
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 10px; padding: 6px 12px; cursor: pointer;
+  transition: all 0.3s; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  overflow: hidden; isolation: isolate;
+}
+.quality-btn::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle 40px at var(--lg-x, 50%) var(--lg-y, 50%), rgba(230,57,70,0.15) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.quality-btn span { font-size: 7px; opacity: 0.5; }
+.quality-btn:hover { border-color: rgba(230,57,70,0.3); color: var(--fire); }
+.quality-btn:hover::before { opacity: 1; }
+.quality-btn.active {
+  background: linear-gradient(135deg, rgba(230,57,70,0.25) 0%, rgba(255,107,53,0.15) 100%);
+  color: var(--fire); border-color: rgba(230,57,70,0.3);
+  box-shadow: 0 2px 12px rgba(230,57,70,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.quality-btn.active span { opacity: 0.8; }
+
+/* 滚动进度条 */
+.scroll-progress {
+  position: fixed; top: 64px; left: 0; height: 2px; z-index: 999;
+  background: linear-gradient(90deg, var(--fire), var(--fire-orange), var(--fire-gold));
+  width: 100%; transform-origin: left; transform: scaleX(0);
+  box-shadow: 0 0 15px rgba(230, 57, 70, 0.5);
+}
+
+/* 导航 */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px; height: 64px;
+  opacity: 0; transform: translateY(-12px);
+  transition: opacity 0.8s ease, transform 0.8s ease, background 0.4s, border-color 0.4s, box-shadow 0.4s;
+}
+nav.show { opacity: 1; transform: translateY(0); }
+
+.nav-mark {
+  font-size: 1.1rem; font-weight: 700; letter-spacing: 0.15em;
+  display: flex; align-items: center; gap: 10px;
+  color: var(--fire); text-decoration: none;
+}
+.nav-seal {
+  width: 28px; height: 28px; border: 1.5px solid var(--fire);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: var(--fire);
+  text-shadow: 0 0 10px rgba(230,57,70,0.5);
+}
+.nav-links { display: flex; gap: 6px; font-size: 13px; letter-spacing: 0.5px; color: var(--muted); align-items: center; }
+.nav-item { position: relative; }
+.nav-item > a, .nav-item > button {
+  padding: 10px 14px; display: flex; align-items: center; gap: 5px;
+  color: var(--muted); text-decoration: none; font-size: 13px; font-weight: 500;
+  background: none; border: none; cursor: pointer; font-family: inherit;
+  transition: color 0.3s; border-radius: 6px;
+}
+.nav-item > a:hover, .nav-item:hover > button { color: var(--fire-gold); }
+.nav-item .caret { font-size: 9px; opacity: 0.6; }
+.nav-cta {
+  position: relative;
+  padding: 8px 18px !important;
+  background: linear-gradient(135deg, rgba(230,57,70,0.15) 0%, rgba(255,107,53,0.08) 100%) !important;
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(230,57,70,0.25) !important;
+  border-radius: 10px !important;
+  color: var(--fire) !important;
+  font-family: 'SF Mono', monospace; letter-spacing: 1.5px; font-size: 11px !important;
+  transition: all 0.3s;
+  overflow: hidden; isolation: isolate;
+}
+.nav-cta::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle 40px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgba(230,57,70,0.2) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.nav-cta:hover {
+  background: linear-gradient(135deg, rgba(230,57,70,0.3) 0%, rgba(255,107,53,0.15) 100%) !important;
+  color: #fff !important;
+  box-shadow: 0 4px 20px rgba(230,57,70,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+  border-color: rgba(230,57,70,0.4) !important;
+}
+.nav-cta:hover::before { opacity: 1; }
+.dropdown {
+  /* 使用 lg-dropdown 样式 */
+  position: absolute; top: 100%; left: 0; min-width: 240px; padding: 8px;
+  background: linear-gradient(180deg, rgba(30,30,36,0.85) 0%, rgba(20,20,24,0.9) 100%);
+  backdrop-filter: blur(60px) saturate(200%) brightness(1.1);
+  -webkit-backdrop-filter: blur(60px) saturate(200%) brightness(1.1);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.6), 0 0 1px rgba(255,255,255,0.1), inset 0 1px 0 rgba(255,255,255,0.05);
+  opacity: 0; visibility: hidden;
+  transform: translateY(8px) scale(0.96);
+  transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+}
+.nav-item:hover .dropdown { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+.dropdown a {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 14px;
+  border-radius: 10px; font-size: 13.5px; color: var(--paper); text-decoration: none;
+  transition: background 0.2s;
+}
+.dropdown a:hover { background: rgba(230,57,70,0.08); }
+.dropdown a small { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--muted); }
+
+/* 通用 */
+section { position: relative; padding: 150px 5vw; }
+.section-dark { background: var(--ink); }
+.section-ink2 { background: var(--ink-2); }
+.section-paper { background: var(--paper); color: var(--ink); }
+.max { max-width: 1180px; margin: 0 auto; }
+#scene-3d { position: relative; z-index: 2; }
+
+.eyebrow {
+  font-family: 'SF Mono', monospace; font-size: 11px; letter-spacing: 4px;
+  text-transform: uppercase; display: flex; align-items: center; gap: 14px;
+  margin-bottom: 28px; color: var(--fire);
+}
+.section-paper .eyebrow { color: var(--cinnabar); }
+.seal-tick { width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); flex-shrink: 0; }
+h2.h-serif { font-size: clamp(32px, 5vw, 56px); font-weight: 700; line-height: 1.15; letter-spacing: 1px; margin-bottom: 24px; }
+p.lead { font-size: clamp(15px, 1.5vw, 18px); line-height: 1.9; color: var(--muted); font-weight: 300; max-width: 640px; }
+.section-paper p.lead { color: #5a5650; }
+.section-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 40px; flex-wrap: wrap; margin-bottom: 70px; }
+
+.reveal-up { opacity: 0; transform: translateY(46px); transition: opacity 1s cubic-bezier(0.2,0.7,0.3,1), transform 1s cubic-bezier(0.2,0.7,0.3,1); }
+.reveal-up.in { opacity: 1; transform: translateY(0); }
+.stagger .reveal-up:nth-child(1) { transition-delay: 0s; }
+.stagger .reveal-up:nth-child(2) { transition-delay: 0.08s; }
+.stagger .reveal-up:nth-child(3) { transition-delay: 0.16s; }
+.stagger .reveal-up:nth-child(4) { transition-delay: 0.24s; }
+.stagger .reveal-up:nth-child(5) { transition-delay: 0.32s; }
+.stagger .reveal-up:nth-child(6) { transition-delay: 0.4s; }
+.stagger .reveal-up:nth-child(7) { transition-delay: 0.48s; }
+
+/* 液态玻璃卡片 */
+.glass-card {
+  background: rgba(18,18,24,0.3);
+  backdrop-filter: blur(40px) saturate(180%);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius);
+  position: relative; overflow: hidden;
+}
+.glass-card::before {
+  content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(230,57,70,0.15) 0%, transparent 50%);
+  pointer-events: none; transition: opacity 0.3s; opacity: 0;
+}
+.glass-card:hover::before { opacity: 1; }
+
+/* Hero */
+.hero {
+  position: relative; height: 100vh; min-height: 700px;
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden; background: rgba(11,11,13,.76);
+}
+.door {
+  position: absolute; top: 0; bottom: 0; width: 50%;
+  background: linear-gradient(180deg, #16151a 0%, #0b0b0d 55%, #08080a 100%);
+  z-index: 20; display: flex; align-items: center;
+  box-shadow: inset 0 0 120px rgba(0,0,0,0.6);
+}
+.door::before { content: ''; position: absolute; inset: 26px; border: 1px solid rgba(230,57,70,0.3); }
+.door::after { content: ''; position: absolute; inset: 44px; border: 1px solid rgba(230,57,70,0.12); }
+.door-l { left: 0; transition: transform 1.8s cubic-bezier(0.76,0,0.24,1); }
+.door-r { right: 0; transition: transform 1.8s cubic-bezier(0.76,0,0.24,1); }
+.door-l .ring { right: 38px; }
+.door-r .ring { left: 38px; }
+.ring {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 2px solid var(--fire); box-shadow: 0 0 20px rgba(230,57,70,0.3);
+}
+.doors-open .door-l { transform: translateX(-101%); }
+.doors-open .door-r { transform: translateX(101%); }
+.hero-glow {
+  position: absolute; inset: 0; z-index: 5;
+  background: radial-gradient(ellipse 60% 50% at 50% 50%, rgba(230,57,70,0.15), transparent 70%);
+  opacity: 0; transition: opacity 1.4s ease 0.6s;
+}
+.doors-open .hero-glow { opacity: 1; }
+
+.hero-lotus {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 600px; height: 600px; pointer-events: none; z-index: 8;
+  opacity: 0; transition: opacity 2s ease 1.5s;
+}
+.doors-open .hero-lotus { opacity: 1; }
+.lotus-core {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 80px; height: 80px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--fire-gold) 30%, var(--fire) 60%, var(--ember) 100%);
+  box-shadow: 0 0 100px rgba(230,57,70,0.8), 0 0 200px rgba(255,107,53,0.4), 0 0 400px rgba(230,57,70,0.2);
+  animation: corePulse 3s ease-in-out infinite; z-index: 5;
+}
+@keyframes corePulse {
+  0%, 100% { transform: translate(-50%,-50%) scale(1); box-shadow: 0 0 100px rgba(230,57,70,0.8), 0 0 200px rgba(255,107,53,0.4); }
+  50% { transform: translate(-50%,-50%) scale(1.15); box-shadow: 0 0 150px rgba(230,57,70,1), 0 0 300px rgba(255,107,53,0.6); }
+}
+.lotus-ring {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  border-radius: 50%; border: 1px solid; opacity: 0;
+  animation: ringExpand 4s ease-out infinite;
+}
+.lotus-ring:nth-child(2) { width: 100px; height: 100px; border-color: rgba(230,57,70,0.6); animation-delay: 0s; }
+.lotus-ring:nth-child(3) { width: 100px; height: 100px; border-color: rgba(255,107,53,0.5); animation-delay: 0.8s; }
+.lotus-ring:nth-child(4) { width: 100px; height: 100px; border-color: rgba(244,162,97,0.4); animation-delay: 1.6s; }
+.lotus-ring:nth-child(5) { width: 100px; height: 100px; border-color: rgba(230,57,70,0.3); animation-delay: 2.4s; }
+.lotus-ring:nth-child(6) { width: 100px; height: 100px; border-color: rgba(255,107,53,0.2); animation-delay: 3.2s; }
+@keyframes ringExpand { 0% { transform: translate(-50%,-50%) scale(1); opacity: 0.9; } 100% { transform: translate(-50%,-50%) scale(6); opacity: 0; } }
+.lotus-particles { position: absolute; inset: 0; animation: lotusRotate 30s linear infinite; }
+.lotus-particle {
+  position: absolute; width: 4px; height: 4px; border-radius: 50%;
+  background: var(--fire-gold); box-shadow: 0 0 10px var(--fire), 0 0 20px rgba(230,57,70,0.3);
+}
+.lotus-particle:nth-child(1) { top: 10%; left: 50%; }
+.lotus-particle:nth-child(2) { top: 25%; left: 85%; }
+.lotus-particle:nth-child(3) { top: 50%; left: 95%; }
+.lotus-particle:nth-child(4) { top: 75%; left: 85%; }
+.lotus-particle:nth-child(5) { top: 90%; left: 50%; }
+.lotus-particle:nth-child(6) { top: 75%; left: 15%; }
+.lotus-particle:nth-child(7) { top: 50%; left: 5%; }
+.lotus-particle:nth-child(8) { top: 25%; left: 15%; }
+@keyframes lotusRotate { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+.hero-content {
+  position: relative; z-index: 10; text-align: center; padding: 0 24px;
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 1.2s ease 0.9s, transform 1.2s ease 0.9s;
+}
+.hero-content.reveal { opacity: 1; transform: translateY(0); }
+.hero-eyebrow {
+  font-family: 'SF Mono', monospace; font-size: 11px; letter-spacing: 5px;
+  color: var(--fire); margin-bottom: 24px; text-transform: uppercase;
+  text-shadow: 0 0 20px rgba(230,57,70,0.5);
+}
+.hero-title {
+  font-size: clamp(52px, 10vw, 120px); font-weight: 800; line-height: 0.95;
+  letter-spacing: 2px; margin-bottom: 8px;
+  background: linear-gradient(135deg, #fff 30%, var(--fire-gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; filter: drop-shadow(0 0 30px rgba(230,57,70,0.3));
+}
+.hero-title .en {
+  display: block; font-style: italic; font-weight: 400;
+  font-size: clamp(14px, 2.2vw, 24px); letter-spacing: 12px; margin-top: 16px;
+  background: linear-gradient(90deg, var(--muted), var(--fire));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.hero-sub {
+  margin-top: 28px; font-size: clamp(15px, 1.6vw, 18px); color: var(--muted);
+  font-weight: 300; letter-spacing: 1px; max-width: 520px;
+  margin-left: auto; margin-right: auto; line-height: 1.8;
+}
+.hero-btn {
+  position: relative;
+  display: inline-block; padding: 16px 40px;
+  background: linear-gradient(135deg, rgba(230,57,70,0.4) 0%, rgba(255,107,53,0.25) 100%);
+  backdrop-filter: blur(30px) saturate(200%);
+  -webkit-backdrop-filter: blur(30px) saturate(200%);
+  color: #fff; border: 1px solid rgba(230,57,70,0.3); border-radius: 14px;
+  font-family: 'SF Mono', monospace; font-size: 12px;
+  letter-spacing: 3px; font-weight: 600; cursor: pointer;
+  text-decoration: none; text-transform: uppercase;
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  box-shadow: 0 8px 32px rgba(230,57,70,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+  overflow: hidden; isolation: isolate;
+}
+.hero-btn::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle 80px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgba(255,255,255,0.15) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.hero-btn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, rgba(230,57,70,0.5) 0%, rgba(255,107,53,0.35) 100%);
+  box-shadow: 0 16px 48px rgba(230,57,70,0.35), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+.hero-btn:hover::before { opacity: 1; }
+.hero-scroll {
+  position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); z-index: 10;
+  font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 3px;
+  color: var(--muted-dark); display: flex; flex-direction: column;
+  align-items: center; gap: 10px; opacity: 0; transition: opacity 1s ease 1.8s;
+}
+.hero-scroll.reveal { opacity: 1; }
+.scroll-line { width: 1px; height: 34px; background: linear-gradient(var(--fire), transparent); animation: scrollPulse 2.2s ease-in-out infinite; }
+@keyframes scrollPulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+/* 起源 */
+.origin-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 80px; align-items: start; margin-top: 60px; }
+.origin-text p { margin-bottom: 22px; }
+.timeline { border-left: 1px solid rgba(163,39,47,0.25); padding-left: 32px; }
+.t-item { position: relative; padding-bottom: 44px; }
+.t-item:last-child { padding-bottom: 0; }
+.t-item::before { content: ''; position: absolute; left: -38px; top: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--cinnabar); box-shadow: 0 0 10px rgba(163,39,47,0.3); }
+.t-item .t-label { font-family: 'SF Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--cinnabar); margin-bottom: 8px; }
+.t-item .t-body { font-size: 15px; line-height: 1.75; color: #5a5650; }
+.t-item .t-title { font-weight: 700; font-size: 19px; margin-bottom: 6px; color: var(--ink); }
+
+/* 门派架构 */
+.rank-list { display: flex; flex-direction: column; }
+.rank-row {
+  display: grid; grid-template-columns: 100px 1fr 1.4fr; gap: 36px; align-items: center;
+  padding: 30px 24px; border-top: 1px solid rgba(230,57,70,0.12);
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  position: relative;
+}
+.rank-row::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse 200% 100% at var(--lg-x, 0%) var(--lg-y, 50%),
+    rgba(230,57,70,0.04) 0%, transparent 50%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.rank-row:hover::before { opacity: 1; }
+.rank-row:last-child { border-bottom: 1px solid rgba(230,57,70,0.12); }
+.rank-row:hover { background: rgba(230,57,70,0.04); padding-left: 34px; }
+.rank-tier { font-family: 'SF Mono', monospace; font-size: 11px; letter-spacing: 2px; color: var(--muted-dark); }
+.rank-tier span { display: block; color: var(--fire); font-size: 22px; font-weight: 700; margin-top: 4px; }
+.rank-name { font-weight: 700; font-size: 22px; letter-spacing: 1px; }
+.rank-name small { display: block; font-family: 'SF Mono', monospace; font-weight: 400; font-size: 10.5px; letter-spacing: 2px; color: var(--muted); margin-top: 5px; text-transform: uppercase; }
+.rank-desc { font-size: 14px; line-height: 1.8; color: var(--muted); font-weight: 300; }
+
+/* 练器阁 */
+.tab-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 50px; }
+.tab-btn {
+  position: relative;
+  padding: 12px 22px;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  font-family: 'SF Mono', monospace; font-size: 12px; letter-spacing: 1.5px;
+  color: var(--muted);
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  cursor: pointer;
+  transition: all 0.3s;
+  overflow: hidden; isolation: isolate;
+}
+.tab-btn::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle 60px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgba(230,57,70,0.1) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.tab-btn:hover:not(.active) {
+  border-color: rgba(230,57,70,0.2); color: var(--fire);
+}
+.tab-btn:hover:not(.active)::before { opacity: 1; }
+.tab-btn.active {
+  background: linear-gradient(135deg, rgba(230,57,70,0.25) 0%, rgba(255,107,53,0.15) 100%);
+  color: var(--fire); border-color: rgba(230,57,70,0.25);
+  box-shadow: 0 2px 12px rgba(230,57,70,0.12), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.tab-panels { position: relative; min-height: 280px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(230,57,70,0.08); border: 1px solid rgba(230,57,70,0.1); animation: tabFadeIn 0.4s ease; }
+@keyframes tabFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.item-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,255,255,0.02) 0%, rgba(11,11,13,0.8) 100%);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  padding: 32px 26px;
+  transition: background 0.3s, box-shadow 0.3s;
+  overflow: hidden;
+}
+.item-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle 80px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgba(230,57,70,0.05) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.item-card:hover { background: rgba(18,18,24,0.5); box-shadow: inset 0 1px 0 rgba(255,255,255,0.03); }
+.item-card:hover::before { opacity: 1; }
+.item-card .rank-badge { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--fire); margin-bottom: 14px; }
+.item-card h4 { font-weight: 700; font-size: 18px; margin-bottom: 10px; }
+.item-card p { font-size: 13px; line-height: 1.75; color: var(--muted); font-weight: 300; }
+
+/* 拍卖会 */
+.auction-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(0,0,0,0.06); border: 1px solid rgba(0,0,0,0.06); }
+.lot {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(245,245,247,0.8) 100%);
+  backdrop-filter: blur(30px) saturate(150%) brightness(1.1);
+  -webkit-backdrop-filter: blur(30px) saturate(150%) brightness(1.1);
+  padding: 36px 28px;
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  overflow: hidden; isolation: isolate;
+}
+.lot::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle 100px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgba(163,39,47,0.06) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.lot:hover {
+  background: linear-gradient(135deg, rgba(255,255,255,0.85) 0%, rgba(239,232,216,0.9) 100%);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.8);
+}
+.lot:hover::before { opacity: 1; }
+.lot .lot-no { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--cinnabar); margin-bottom: 16px; display: flex; justify-content: space-between; }
+.lot h4 { font-weight: 700; font-size: 19px; margin-bottom: 10px; color: var(--ink); }
+.lot p { font-size: 13px; line-height: 1.75; color: #5b564b; font-weight: 300; margin-bottom: 18px; }
+.lot .price-row { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid rgba(163,39,47,0.12); padding-top: 14px; }
+.lot .price { font-weight: 700; font-size: 17px; color: var(--cinnabar); }
+.lot .price small { font-family: 'SF Mono', monospace; font-size: 9px; color: var(--muted); font-weight: 400; }
+.lot .status { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--jade); }
+
+/* 财政白皮书 */
+.crypto-table { width: 100%; border-collapse: collapse; margin-top: 20px; text-align: left; }
+.crypto-table th, .crypto-table td { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 0.9rem; }
+.crypto-table th { color: var(--muted); font-weight: 500; font-size: 0.8rem; letter-spacing: 0.08em; }
+.trend-up { color: var(--jade-soft); font-weight: 600; }
+.trend-down { color: var(--cinnabar); font-weight: 600; }
+
+/* 门规 */
+.tenet-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: rgba(0,0,0,0.06); margin-top: 60px; border: 1px solid rgba(0,0,0,0.06); }
+.tenet {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,255,255,0.65) 0%, rgba(245,245,247,0.75) 100%);
+  backdrop-filter: blur(25px) saturate(140%) brightness(1.08);
+  -webkit-backdrop-filter: blur(25px) saturate(140%) brightness(1.08);
+  padding: 44px 30px;
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  overflow: hidden;
+}
+.tenet::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle 80px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgba(163,39,47,0.05) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.tenet:hover {
+  background: linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(239,232,216,0.85) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+.tenet:hover::before { opacity: 1; }
+.tenet .glyph { width: 40px; height: 40px; border: 1px solid var(--cinnabar); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--cinnabar); font-size: 16px; margin-bottom: 20px; }
+.tenet h3 { font-size: 19px; font-weight: 700; margin-bottom: 10px; color: var(--ink); }
+.tenet p { font-size: 13.5px; line-height: 1.8; color: #5b564b; font-weight: 300; }
+
+/* 合作伙伴 */
+.alliance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 60px; }
+.ally-card {
+  position: relative;
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 42px 36px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.04) 0%, rgba(18,18,24,0.5) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  overflow: hidden; isolation: isolate;
+}
+.ally-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(ellipse 150% 100% at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255,255,255,0.06) 0%, rgba(230,57,70,0.02) 25%, transparent 60%);
+  pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.5s ease;
+}
+.ally-card > * { position: relative; z-index: 2; }
+.ally-card:hover { border-color: var(--fire); transform: translateY(-4px); }
+.ally-mark { width: 52px; height: 52px; border-radius: 10px; border: 1.5px solid var(--fire); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 20px; color: var(--fire); margin-bottom: 24px; }
+.ally-type { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--fire); margin-bottom: 10px; text-transform: uppercase; }
+.ally-card h3 { font-weight: 700; font-size: 24px; margin-bottom: 14px; }
+.ally-card p { font-size: 14px; line-height: 1.85; color: var(--muted); font-weight: 300; }
+
+/* 试炼 */
+.trial-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 60px; }
+.trial-card {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.01) 50%, rgba(255,255,255,0.03) 100%),
+    linear-gradient(180deg, rgba(18,18,24,0.5) 0%, rgba(11,11,13,0.6) 100%);
+  backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  -webkit-backdrop-filter: blur(40px) saturate(180%) brightness(1.08);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px; padding: 40px 32px;
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  overflow: hidden; isolation: isolate;
+}
+.trial-card::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(ellipse 150% 100% at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgba(255,255,255,0.08) 0%, rgba(230,57,70,0.03) 25%, transparent 60%);
+  pointer-events: none; z-index: 1; opacity: 0; transition: opacity 0.5s ease;
+}
+.trial-card > * { position: relative; z-index: 2; }
+.trial-card:hover {
+  border-color: rgba(255,255,255,0.15); transform: translateY(-4px);
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 40px rgba(230,57,70,0.05), inset 0 1px 0 rgba(255,255,255,0.08);
+}
+.trial-card:hover::before { opacity: 1; }
+.trial-card .trial-tag { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--fire); margin-bottom: 16px; display: block; }
+.trial-card h3 { font-weight: 700; font-size: 20px; margin-bottom: 14px; }
+.trial-card p { font-size: 14px; line-height: 1.8; color: var(--muted); font-weight: 300; }
+.trial-card strong { color: var(--paper); font-weight: 600; }
+
+/* CTA */
+.cta-section { background: var(--ink); text-align: center; position: relative; }
+.cta-section::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: min(100%, 600px); aspect-ratio: 1; background: radial-gradient(circle, rgba(230,57,70,0.08), transparent 70%); pointer-events: none; }
+.cta-inner { position: relative; z-index: 1; }
+.cta-inner h2 { font-size: clamp(32px, 5vw, 56px); font-weight: 700; margin-bottom: 18px; }
+.cta-inner p { color: var(--muted); font-size: 16px; max-width: 460px; margin: 0 auto 36px; line-height: 1.7; font-weight: 300; }
+.cta-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-bottom: 40px; }
+.cta-contact { padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.04); }
+.cta-contact p { color: var(--muted); font-size: 14px; }
+.cta-contact a { color: var(--fire); text-decoration: none; font-weight: 500; }
+.cta-contact a:hover { color: var(--fire-orange); }
+
+.cta-btn {
+  position: relative;
+  display: inline-block; padding: 14px 34px;
+  background: linear-gradient(135deg, rgba(230,57,70,0.12) 0%, rgba(255,107,53,0.06) 100%);
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(230,57,70,0.2);
+  font-family: 'SF Mono', monospace; font-size: 11.5px; letter-spacing: 2.5px;
+  color: var(--fire); border-radius: 12px;
+  transition: all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  text-transform: uppercase; text-decoration: none;
+  overflow: hidden; isolation: isolate;
+}
+.cta-btn::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle 60px at var(--lg-x, 50%) var(--lg-y, 50%),
+    rgba(230,57,70,0.15) 0%, transparent 100%);
+  pointer-events: none; opacity: 0; transition: opacity 0.3s;
+}
+.cta-btn:hover {
+  background: linear-gradient(135deg, rgba(230,57,70,0.25) 0%, rgba(255,107,53,0.15) 100%);
+  border-color: rgba(230,57,70,0.35);
+  box-shadow: 0 4px 20px rgba(230,57,70,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+  transform: translateY(-1px);
+}
+.cta-btn:hover::before { opacity: 1; }
+.cta-btn:hover { background: var(--fire); color: #fff; box-shadow: 0 0 30px rgba(230,57,70,0.3); }
+.cta-btn.ghost { border-color: rgba(230,57,70,0.35); color: var(--muted); }
+.cta-btn.ghost:hover { background: transparent; border-color: var(--fire); color: var(--fire); }
+
+/* 页脚 */
+footer { padding: 50px 5vw 38px; background: #030303; border-top: 1px solid rgba(230,57,70,0.08); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+footer .f-mark { font-size: 14px; letter-spacing: 2px; color: var(--muted); font-weight: 600; }
+footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 1.5px; color: var(--muted-dark); }
+footer a { color: var(--fire); text-decoration: none; }
+
+@media (max-width: 980px) {
+  .nav-links { display: none; }
+  .origin-grid { grid-template-columns: 1fr; gap: 50px; }
+  .rank-row { grid-template-columns: 1fr; gap: 8px; padding: 24px 12px; }
+  .tab-panel.active { grid-template-columns: repeat(2, 1fr); }
+  .auction-grid { grid-template-columns: repeat(2, 1fr); }
+  .tenet-grid { grid-template-columns: repeat(2, 1fr); }
+  .alliance-grid { grid-template-columns: 1fr; }
+  .trial-grid { grid-template-columns: 1fr; }
+  .hero-title { font-size: 3.5rem; }
+  .gpu-hud { display: none; }
+}
+@media (max-width: 560px) {
+  .tab-panel.active { grid-template-columns: 1fr; }
+  .auction-grid { grid-template-columns: 1fr; }
+  .tenet-grid { grid-template-columns: 1fr; }
+  section { padding: 100px 20px; }
+}
+@media (max-width: 760px) {
+  .quality-panel { bottom: 10px; right: 8px; padding: 5px; }
+  .quality-btn { padding: 7px 10px; }
+  .quality-label, .quality-btn span { display: none; }
+  footer { padding-bottom: 76px; }
+}
+</style>
+<link rel="stylesheet" href="/effects.css">
+<link rel="stylesheet" href="/collection.css">
+<script type="module" src="/ultimate.js"></script>
+</head>
+<body>
+
+<!-- 滚动进度条 -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- 导航 -->
+<nav id="nav" class="lg-nav">
+  <a href="#" class="nav-mark"><span class="nav-seal">唐</span>SUGARDOOR</a>
+  <div class="nav-links">
+    <div class="nav-item">
+      <button type="button">关于唐门 <span class="caret">&#9662;</span></button>
+      <div class="dropdown">
+        <a href="#origin">起源<small>从宿舍到江湖</small></a>
+        <a href="#hierarchy">门派架构<small>七级门内秩序</small></a>
+        <a href="#tenets">门规<small>四条立身之本</small></a>
+      </div>
+    </div>
+    <div class="nav-item">
+      <button type="button">门内动态 <span class="caret">&#9662;</span></button>
+      <div class="dropdown">
+        <a href="#refinery">练器阁<small>兵器 / 丹药 / 秘籍 / 阵法</small></a>
+        <a href="#auction">唐门拍卖会<small>本期在拍拍品</small></a>
+        <a href="#launch">新品发布会<small>年度新物发布</small></a>
+      </div>
+    </div>
+    <div class="nav-item"><a href="/firelotus">火莲</a></div>
+    <div class="nav-item"><a href="#alliance">江湖联盟</a></div>
+    <div class="nav-item"><a href="#contact" class="nav-cta">加入唐门</a></div>
+  </div>
+</nav>
+
+<div id="scene-3d">
+
+<!-- Hero -->
+<section class="hero" id="heroSection">
+  <div class="door door-l"><span class="ring"></span></div>
+  <div class="door door-r"><span class="ring"></span></div>
+  <div class="hero-glow"></div>
+  <div class="hero-lotus">
+    <div class="lotus-core"></div>
+    <div class="lotus-ring"></div><div class="lotus-ring"></div><div class="lotus-ring"></div><div class="lotus-ring"></div><div class="lotus-ring"></div>
+    <div class="lotus-particles">
+      <div class="lotus-particle"></div><div class="lotus-particle"></div><div class="lotus-particle"></div><div class="lotus-particle"></div>
+      <div class="lotus-particle"></div><div class="lotus-particle"></div><div class="lotus-particle"></div><div class="lotus-particle"></div>
+    </div>
+  </div>
+  <div class="hero-content" id="heroContent">
+    <div class="hero-eyebrow">EST. IN A DORM ROOM &middot; STILL OPEN</div>
+    <h1 class="hero-title">唐门<span class="en">Sugardoor</span></h1>
+    <p class="hero-sub">一扇门，推开是江湖。门内，是一群从未散场的人。</p>
+    <a href="/firelotus" class="hero-btn" style="margin-top: 30px;">探索火莲</a>
+  </div>
+  <div class="hero-scroll" id="heroScroll"><span>SCROLL</span><span class="scroll-line"></span></div>
+</section>
+
+<!-- 起源 -->
+<section class="section-paper" id="origin">
+  <div class="max">
+    <div class="eyebrow reveal-up"><span class="seal-tick"></span>起源 &middot; ORIGIN</div>
+    <h2 class="h-serif reveal-up">江湖，始于一间宿舍</h2>
+    <div class="origin-grid">
+      <div class="origin-text">
+        <p class="lead reveal-up">唐门没有开山立派的仪式，只有几个人在熄灯后的宿舍里，把无聊的深夜，一本正经地过成了江湖。</p>
+        <p class="lead reveal-up">没有门派要正经到底。唐门从第一天起就明白这件事——它是一群朋友共同维护的默契，是把日常的荒诞，认真地供奉起来的地方。</p>
+        <p class="lead reveal-up">从高中的一间宿舍开始，唐门没有随着毕业解散。门内的人换了城市、换了生活，但这扇门，一直留着一条缝，只为对暗号的人打开。</p>
+      </div>
+      <div class="timeline stagger">
+        <div class="t-item reveal-up"><div class="t-label">起</div><div class="t-title">立门</div><div class="t-body">几张宿舍床铺，几个爱整活的人，唐门的名号第一次被喊出口，纯属图一乐。</div></div>
+        <div class="t-item reveal-up"><div class="t-label">承</div><div class="t-title">建制</div><div class="t-body">门主、唐主、道官次第设立，唐门第一次有了自己的架构与门规，玩笑开始被认真对待。</div></div>
+        <div class="t-item reveal-up"><div class="t-label">续</div><div class="t-title">出宿舍</div><div class="t-body">毕业各奔东西，唐门却没有跟着解散，反而在各自的城市里，悄悄续了下去。</div></div>
+        <div class="t-item reveal-up"><div class="t-label">今</div><div class="t-title">仍在场</div><div class="t-body">直到今天，唐门依旧在场——练器阁开炉，拍卖会照常，新物照样发布，门还开着。</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 门派架构 -->
+<section class="section-dark" id="hierarchy">
+  <div class="max">
+    <div class="section-head-row">
+      <div>
+        <div class="eyebrow reveal-up"><span class="seal-tick"></span>门派架构 &middot; HIERARCHY</div>
+        <h2 class="h-serif reveal-up" style="max-width: 600px;">一门之内<br>各安其位</h2>
+      </div>
+      <p class="lead reveal-up" style="max-width: 360px;">唐门七级，各司其职。地位有序，情谊无阶。</p>
+    </div>
+    <div class="rank-list stagger">
+      <div class="rank-row reveal-up"><div class="rank-tier">TIER<span>壹</span></div><div class="rank-name">门主<small>Sect Leader</small></div><div class="rank-desc">一门之主，唐门的最高象征与最终决策者。</div></div>
+      <div class="rank-row reveal-up"><div class="rank-tier">TIER<span>贰</span></div><div class="rank-name">唐主<small>Tang Lord</small></div><div class="rank-desc">与门主并肩而立的另一核心，主掌门内大小事务。</div></div>
+      <div class="rank-row reveal-up"><div class="rank-tier">TIER<span>叁</span></div><div class="rank-name">道官<small>Dao Official</small></div><div class="rank-desc">掌律法、执门规，唐门秩序的守门人。</div></div>
+      <div class="rank-row reveal-up"><div class="rank-tier">TIER<span>肆</span></div><div class="rank-name">财政管理人员<small>Treasury</small></div><div class="rank-desc">掌门内钱粮账目，唐门最不能开玩笑的岗位。</div></div>
+      <div class="rank-row reveal-up"><div class="rank-tier">TIER<span>伍</span></div><div class="rank-name">长老<small>Elder</small></div><div class="rank-desc">德高望重，遇大事参赞门务、一言定音。</div></div>
+      <div class="rank-row reveal-up"><div class="rank-tier">TIER<span>陆</span></div><div class="rank-name">内门弟子<small>Inner Disciple</small></div><div class="rank-desc">深得门中信任，唐门日常运转的中坚力量。</div></div>
+      <div class="rank-row reveal-up"><div class="rank-tier">TIER<span>柒</span></div><div class="rank-name">外门弟子<small>Outer Disciple</small></div><div class="rank-desc">初入唐门之人，唐门薪火相传的起点。</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 练器阁 -->
+<section class="section-ink2" id="refinery">
+  <div class="max">
+    <div class="section-head-row">
+      <div>
+        <div class="eyebrow reveal-up"><span class="seal-tick"></span>门内设施 &middot; THE REFINERY</div>
+        <h2 class="h-serif reveal-up" style="max-width: 560px;">练器阁<br>门人修行与打磨之所</h2>
+      </div>
+      <p class="lead reveal-up" style="max-width: 360px;">四阁并立，各治一业。</p>
+    </div>
+    <div class="tab-bar reveal-up" id="tabBar">
+      <button class="tab-btn active" data-tab="weapon">兵器坊</button>
+      <button class="tab-btn" data-tab="elixir">丹药阁</button>
+      <button class="tab-btn" data-tab="manual">秘籍阁</button>
+      <button class="tab-btn" data-tab="array">阵法苑</button>
+    </div>
+    <div class="tab-panels reveal-up">
+      <div class="tab-panel active" data-panel="weapon">
+        <div class="item-card"><div class="rank-badge">兵 &middot; 壹</div><h4>抬杠三尺剑</h4><p>唐门内部辩论专用兵器，出鞘必定占理，收鞘从不记仇。</p></div>
+        <div class="item-card"><div class="rank-badge">兵 &middot; 贰</div><h4>阴阳怪气弩</h4><p>射程极远，专克装傻充愣之人，唐门弟子人手一把防身。</p></div>
+        <div class="item-card"><div class="rank-badge">兵 &middot; 叁</div><h4>沉默是金锤</h4><p>不该说的一句不说，该说的一锤定音。</p></div>
+      </div>
+      <div class="tab-panel" data-panel="elixir">
+        <div class="item-card"><div class="rank-badge">丹 &middot; 壹</div><h4>打工人续命丹</h4><p>一颗顶三杯，专治周一起不来床。</p></div>
+        <div class="item-card"><div class="rank-badge">丹 &middot; 贰</div><h4>戒躺平散</h4><p>服后三日不想摸鱼，效果因人而异。</p></div>
+        <div class="item-card"><div class="rank-badge">丹 &middot; 叁</div><h4>emo速消丸</h4><p>门内秘制安慰配方，配深夜聊天效果翻倍。</p></div>
+      </div>
+      <div class="tab-panel" data-panel="manual">
+        <div class="item-card"><div class="rank-badge">秘 &middot; 壹</div><h4>《熬夜真言》</h4><p>唐门开山之作，记录创门之夜的全部对话与整活心得。</p></div>
+        <div class="item-card"><div class="rank-badge">秘 &middot; 贰</div><h4>《整活九式》</h4><p>从选题到收尾的完整心法，内门弟子必修。</p></div>
+        <div class="item-card"><div class="rank-badge">秘 &middot; 叁</div><h4>《门规释义》</h4><p>道官亲笔批注版，逐条解释四条门规背后的典故。</p></div>
+      </div>
+      <div class="tab-panel" data-panel="array">
+        <div class="item-card"><div class="rank-badge">阵 &middot; 壹</div><h4>饭局站位阵</h4><p>决定谁坐主位、谁买单的经典阵法。</p></div>
+        <div class="item-card"><div class="rank-badge">阵 &middot; 贰</div><h4>接龙不失联阵</h4><p>确保门内消息一条不漏、一人不掉线。</p></div>
+        <div class="item-card"><div class="rank-badge">阵 &middot; 叁</div><h4>年度聚首阵</h4><p>无论散落何方，每年必有一日全阵启动。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 拍卖会 -->
+<section class="section-paper" id="auction">
+  <div class="max">
+    <div class="section-head-row">
+      <div>
+        <div class="eyebrow reveal-up"><span class="seal-tick"></span>门内活动 &middot; THE AUCTION</div>
+        <h2 class="h-serif reveal-up" style="max-width: 520px;">唐门拍卖会<br>第柒期 &middot; 本期在拍</h2>
+      </div>
+      <p class="lead reveal-up" style="max-width: 360px;">凡练器阁出品、门人珍藏，皆可送拍。</p>
+    </div>
+    <div class="auction-grid stagger">
+      <div class="lot reveal-up"><div class="lot-no"><span>LOT 01</span><span>兵器坊出品</span></div><h4>初代抬杠三尺剑</h4><p>门主早期习作，附赠一次"必赢"辩论体验。</p><div class="price-row"><div class="price">8,000<small> 糖分起</small></div><div class="status">&#9679; 待拍</div></div></div>
+      <div class="lot reveal-up"><div class="lot-no"><span>LOT 02</span><span>秘籍阁孤本</span></div><h4>《熬夜真言》手抄本</h4><p>创门之夜原始记录，仅此一份。</p><div class="price-row"><div class="price">20,000<small> 糖分起</small></div><div class="status">&#9679; 待拍</div></div></div>
+      <div class="lot reveal-up"><div class="lot-no"><span>LOT 03</span><span>丹药阁限定</span></div><h4>三年陈酿续命丹</h4><p>存货仅剩一罐，效力随年份递增。</p><div class="price-row"><div class="price">3,600<small> 糖分起</small></div><div class="status">&#9679; 待拍</div></div></div>
+      <div class="lot reveal-up"><div class="lot-no"><span>LOT 04</span><span>门主私藏</span></div><h4>宿舍上铺使用权（一夜）</h4><p>唐门最原始的资产之一。</p><div class="price-row"><div class="price">面议<small> 稀缺拍品</small></div><div class="status">&#9679; 议价中</div></div></div>
+      <div class="lot reveal-up"><div class="lot-no"><span>LOT 05</span><span>阵法苑出品</span></div><h4>年度聚首阵 &middot; 实体阵图</h4><p>手绘全套聚首流程图。</p><div class="price-row"><div class="price">5,200<small> 糖分起</small></div><div class="status">&#9679; 待拍</div></div></div>
+      <div class="lot reveal-up"><div class="lot-no"><span>LOT 06</span><span>联盟赠礼</span></div><h4>麒麟会 &times; 唐门联名信物</h4><p>两派联盟纪念信物，市面绝迹。</p><div class="price-row"><div class="price">12,000<small> 糖分起</small></div><div class="status">&#9679; 待拍</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 发布会 -->
+<section id="launch" aria-label="新品发布会">
+  <div class="max">
+    <a class="premiere reveal-up" id="firelotus" href="/firelotus">
+      <div>
+        <p>练器阁 &nbsp; / &nbsp; 新品发布会</p>
+        <h2>唐门火莲</h2>
+        <span>九转焚天，尽藏一朵莲。</span>
+        <b>探索火莲 <svg aria-hidden="true"><use href="/icons.svg#arrow"/></svg></b>
+      </div>
+      <img src="/products/lotus-small.webp" alt="" width="800" height="533" loading="lazy" decoding="async">
+    </a>
+    <div class="lineup reveal-up">
+      <a href="/firelotus?item=night">
+        <img src="/products/night-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>至尊夜聊丹</h3><span>丹药阁 · 夜话系列</span>
+      </a>
+      <a href="/firelotus?item=manual">
+        <img src="/products/manual-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>整活九式</h3><span>秘籍阁 · 修订版</span>
+      </a>
+      <a href="/firelotus?item=orbit">
+        <img src="/products/orbit-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>聚首阵</h3><span>阵法苑 · 年度版 2.0</span>
+      </a>
+      <a href="/firelotus?item=echo">
+        <img src="/products/echo-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>门规释义</h3><span>门务处 · 有声版</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 门规 -->
+<section class="section-paper" id="tenets">
+  <div class="max">
+    <div class="eyebrow reveal-up"><span class="seal-tick"></span>门规 &middot; TENETS</div>
+    <h2 class="h-serif reveal-up">四条门规<br>唐门立身之本</h2>
+    <div class="tenet-grid stagger">
+      <div class="tenet reveal-up"><div class="glyph">一</div><h3>玩笑要认真</h3><p>唐门是个玩笑，但从不敷衍。</p></div>
+      <div class="tenet reveal-up"><div class="glyph">二</div><h3>门内无高低</h3><p>门主与外门弟子同席而坐。</p></div>
+      <div class="tenet reveal-up"><div class="glyph">三</div><h3>门不因人散</h3><p>毕业、搬家都不是散门的理由。</p></div>
+      <div class="tenet reveal-up"><div class="glyph">四</div><h3>暗号不外传</h3><p>唐门内部的梗，只在门内流通。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 合作伙伴 -->
+<section class="section-dark" id="alliance">
+  <div class="max">
+    <div class="eyebrow reveal-up"><span class="seal-tick"></span>江湖联盟 &middot; ALLIANCE</div>
+    <h2 class="h-serif reveal-up">唐门不是一个人的江湖</h2>
+    <p class="lead reveal-up" style="margin-bottom: 20px;">江湖路远，唐门与两大势力结为盟友。</p>
+    <div class="alliance-grid stagger">
+      <div class="ally-card reveal-up"><div class="ally-mark">麒</div><div class="ally-type">结义盟友 &middot; SWORN ALLY</div><h3>麒麟会</h3><p>唐门结义已久的兄弟势力，行事讲究体面与规矩。</p></div>
+      <div class="ally-card reveal-up"><div class="ally-mark">海</div><div class="ally-type">同盟势力 &middot; ALLIANCE</div><h3>海尔帮</h3><p>与唐门渊源颇深的另一方江湖势力，作风爽快。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 试炼 -->
+<section class="section-ink2" id="trial">
+  <div class="max">
+    <div class="eyebrow reveal-up"><span class="seal-tick"></span>内门考核 &middot; THE TRIAL</div>
+    <h2 class="h-serif reveal-up">内门晋升试炼真题</h2>
+    <p class="lead reveal-up">通过以下试炼，方可晋升内门。</p>
+    <div class="trial-grid stagger">
+      <div class="trial-card reveal-up"><span class="trial-tag">试炼一 / LOGIC</span><h3>室友代餐悖论</h3><p><strong>题目：</strong>当门主让你帮带一份黄焖鸡，而副门主让你帮带一份麻辣烫，且你只有两只手。如何在保证不弄混外卖的前提下，白嫖到门主的快乐水？</p></div>
+      <div class="trial-card reveal-up"><span class="trial-tag">试炼二 / ACOUSTICS</span><h3>呼噜声逆相消声学理论</h3><p><strong>题目：</strong>深夜3点，对床传出频率45Hz、分贝80dB的鼾声。如何利用铁盆和筷子，制造完美反相波动，将其噪音降为0？</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="contact">
+  <div class="max cta-inner">
+    <div class="reveal-up">
+      <div class="eyebrow" style="justify-content: center;">JOIN US</div>
+      <h2>门一直开着，等一个对暗号的人</h2>
+      <p>唐门不设山门大典，只看一件事——你是不是那个把无聊过成认真的人。</p>
+    </div>
+    <div class="cta-buttons reveal-up">
+      <a href="mailto:ccy20100113@outlook.com?subject=%E7%94%B3%E8%AF%B7%E5%8A%A0%E5%85%A5%E5%94%90%E9%97%A8" class="hero-btn">写信入门</a>
+      <a href="#hierarchy" class="cta-btn ghost">先看看门派架构</a>
+    </div>
+    <div class="cta-contact reveal-up"><p>联系我们：<a href="mailto:ccy20100113@outlook.com">ccy20100113@outlook.com</a></p></div>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="f-mark">唐门 &middot; SUGARDOOR</div>
+  <div class="f-note">始于宿舍 &middot; 未曾散场 &middot; <a href="mailto:ccy20100113@outlook.com">联系我们</a></div>
+</footer>
+
+<!-- 液态玻璃粒子画布 -->
+<canvas id="glassParticles"></canvas>
+
+<!-- 画质选择器 -->
+<div class="quality-panel" id="qualityPanel">
+  <div class="quality-label">画质 QUALITY</div>
+  <button class="quality-btn active" data-quality="lite">轻量<span>静态</span></button>
+  <button class="quality-btn" data-quality="low">LOW<span>~68K particles</span></button>
+  <button class="quality-btn" data-quality="medium">MED<span>~220K particles</span></button>
+  <button class="quality-btn" data-quality="ultra">ULTRA<span>~420K particles</span></button>
+</div>
+
+<!-- Three.js 画布 -->
+<canvas id="threeCanvas" hidden></canvas>
+
+<!-- GPU HUD -->
+<div class="gpu-hud" id="gpuHud" hidden>
+  <div><span class="label">PARTICLES </span><span class="val" id="hudParticles">0</span></div>
+  <div><span class="label">FPS </span><span class="val" id="hudFps">0</span></div>
+  <div><span class="label">DRAW CALLS </span><span class="val" id="hudDraw">0</span></div>
+  <div><span class="label">TRIANGLES </span><span class="val" id="hudTri">0</span></div>
+  <div><span class="label">GPU </span><span class="hot" id="hudGpu">STANDBY</span></div>
+</div>
+
+</body>
+</html>

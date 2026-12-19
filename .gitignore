@@ -1,3 +1,9 @@
 .wrangler/
 node_modules/
 .DS_Store
+.dev.vars*
+.env*
+.wrangler-*
+dist/
+backups/
+public/assets/

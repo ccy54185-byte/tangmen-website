@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="唐门练器阁年度新品。看火莲从合拢到盛放，细看镶金莲瓣、赤璃莲芯与九转焚天阵。">
+  <title>唐门火莲 · 唐门练器阁</title>
+  <link rel="icon" href="/products/mark.svg">
+  <link rel="preload" href="/products/song.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/showcase.css">
+  <script type="module" src="/showcase.js"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <a class="brand" href="/" aria-label="唐门首页"><img src="/products/mark.svg" alt="" width="44" height="40">唐门</a>
+      <nav aria-label="年度新品">
+        <a href="/firelotus" aria-current="page">唐门火莲</a>
+        <a href="/firelotus?item=night">夜聊丹</a>
+        <a href="/firelotus?item=manual">整活九式</a>
+        <a href="/firelotus?item=orbit">聚首阵</a>
+        <a href="/firelotus?item=echo">门规释义</a>
+      </nav>
+      <a class="back-home" href="/">返回首页<svg aria-hidden="true"><use href="/icons.svg#diagonal"/></svg></a>
+    </div>
+  </header>
+  <main>
+    <section class="stage" aria-label="唐门新品" id="top">
+      <div class="stage-wrap">
+        <div class="hero-content">
+          <div aria-live="polite" aria-atomic="true">
+            <p class="roman" lang="en" id="english">Fire Lotus</p>
+            <h1>唐门火莲</h1>
+            <p id="line">九转焚天，尽藏一朵莲。</p>
+          </div>
+          <div class="actions">
+            <a href="#deconstruct" class="action">探索细节<svg aria-hidden="true"><use href="/icons.svg#down"/></svg></a>
+            <a href="#contact" class="reserve">立即预约<svg aria-hidden="true"><use href="/icons.svg#diagonal"/></svg></a>
+          </div>
+        </div>
+        <button class="art" type="button" aria-label="全屏查看商品图片">
+          <img id="mainPhoto" alt="" width="1536" height="1024" fetchpriority="high" draggable="false">
+          <noscript><img src="/products/lotus-small.webp" alt="唐门火莲的黑金莲瓣与赤色莲芯"></noscript>
+        </button>
+        <div class="controls">
+          <div class="paging">
+            <button class="circle" id="prev" aria-label="上一件新品"><svg aria-hidden="true"><use href="/icons.svg#back"/></svg></button>
+            <button class="circle" id="next" aria-label="下一件新品"><svg aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+            <div class="count" aria-hidden="true"><span id="current">01</span><span class="track"></span>05</div>
+          </div>
+          <div class="angles" aria-label="切换火莲视角" role="group">
+            <button data-photo="0" aria-label="正面盛放" aria-pressed="true"><img width="72" height="48" alt=""></button>
+            <button data-photo="1" aria-label="俯视莲阵" aria-pressed="false"><img width="72" height="48" alt=""></button>
+            <button data-photo="2" aria-label="花苞合拢" aria-pressed="false"><img width="72" height="48" alt=""></button>
+          </div>
+          <button type="button" class="expand" aria-label="打开高清图集">
+            <svg aria-hidden="true"><use href="/icons.svg#expand"/></svg><span>查看图集</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="deconstruct" aria-labelledby="detailTitle">
+      <div class="intro wrap">
+        <div>
+          <p class="roman" id="edition">练器阁</p>
+          <h2 id="detailTitle">莲瓣之下，别有乾坤。</h2>
+        </div>
+        <p class="copy" id="detailText"></p>
+      </div>
+      <div class="macro">
+        <div class="print">
+          <img id="closeup" loading="lazy" decoding="async" alt="">
+          <button class="point"><span></span></button>
+          <button class="point"><span></span></button>
+        </div>
+        <button class="inspect circle" aria-label="全屏查看特写"><svg aria-hidden="true"><use href="/icons.svg#expand"/></svg></button>
+      </div>
+    </section>
+
+    <section class="story wrap" id="tech" aria-labelledby="storyTitle">
+      <div class="story-art"><img id="study" loading="lazy" decoding="async" alt=""></div>
+      <div class="story-text">
+        <p class="roman" lang="en">Design notes</p>
+        <h2 id="storyTitle">火莲手记</h2>
+        <div id="chapters"></div>
+        <a href="#contact" class="reserve action">预约这件藏品<svg aria-hidden="true"><use href="/icons.svg#diagonal"/></svg></a>
+      </div>
+    </section>
+    <a class="more" href="/firelotus?item=night">
+      <div class="wrap">
+        <img id="nextPhoto" loading="lazy" decoding="async" alt="">
+        <div><span>下一件新品</span><h2 id="nextTitle">至尊夜聊丹</h2></div>
+        <span class="circle"><svg aria-hidden="true"><use href="/icons.svg#arrow"/></svg></span>
+      </div>
+    </a>
+  </main>
+  <footer>
+    <div class="wrap">
+      <span>© 2026 唐门 SugarDoor</span>
+      <a href="/#launch">全部新品</a>
+      <a href="#top">回到顶部 ↑</a>
+    </div>
+  </footer>
+
+  <dialog id="gallery" aria-labelledby="pictureName">
+    <div class="toolbar">
+      <p id="pictureName" aria-live="polite"></p>
+      <button class="circle" id="zoom" aria-label="放大图片" aria-pressed="false"><svg aria-hidden="true"><use href="/icons.svg#search"/></svg></button>
+      <button class="circle dismiss" aria-label="关闭图集" autofocus><svg aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+    </div>
+    <div class="viewport" tabindex="0" aria-label="点击图片缩放，放大后可拖动查看">
+      <img id="full" alt="" draggable="false">
+    </div>
+    <div class="gallery-steps">
+      <button class="circle" id="prevPhoto" aria-label="上一张"><svg aria-hidden="true"><use href="/icons.svg#back"/></svg></button>
+      <span id="fraction"></span>
+      <button class="circle" id="nextPhoto" aria-label="下一张"><svg aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+    </div>
+  </dialog>
+  <dialog id="contact" aria-labelledby="contactTitle">
+    <button class="circle dismiss" aria-label="关闭预约窗口" autofocus><svg aria-hidden="true"><use href="/icons.svg#close"/></svg></button>
+    <img id="reservationPhoto" alt="" width="240" height="160">
+    <h2 id="contactTitle">预约唐门火莲</h2>
+    <p>向练器阁发送预约邮件，请在信中注明你的门内称呼。预约面向唐门弟子及合作伙伴，结果以邮件回复为准。</p>
+    <a id="send" class="action" href="mailto:ccy20100113@outlook.com">撰写预约邮件<svg aria-hidden="true"><use href="/icons.svg#diagonal"/></svg></a>
+    <div class="address"><span id="email">ccy20100113@outlook.com</span><button id="copy" aria-live="polite">复制邮箱</button></div>
+  </dialog>
+  <noscript><p>查看图集、切换新品及阅读手记需开启 JavaScript。<a href="mailto:ccy20100113@outlook.com">通过邮件联系练器阁</a></p></noscript>
+</body>
+</html>
