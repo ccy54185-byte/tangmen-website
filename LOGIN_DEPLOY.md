@@ -1,6 +1,16 @@
 # 唐门账号系统部署指南
 
-可选 **Workers + D1** 或 **Pages Functions + D1**，两种方式使用同一套接口。若已有 Pages 站点，直接使用方案 B 即可。不要把整个仓库当作静态网站发布。
+## 当前生产站点
+
+[官网](https://tangmen-website.ccy54185.workers.dev/) 和 [管理后台](https://tangmen-website.ccy54185.workers.dev/admin) 由独立 Worker `tangmen-website` 提供，沿用 D1 数据库 `tangmen-users`。切换域名后需要重新登录。更新网站请在项目根目录执行 `npm run deploy:worker`，管理员密钥在该 Worker 的 Secrets 中维护。
+
+旧地址 `tangmen-website.pages.dev` 通过 302 跳转到 Workers，保留页面路径和查询参数。若需恢复跳转规则，可在仓库根目录执行下列命令。在独立目录中发布可避免打包主站的 Pages Functions。
+
+```sh
+(cd deploy/pages-redirect && ../../node_modules/.bin/wrangler pages deploy public --project-name tangmen-website --branch main)
+```
+
+以下为完整部署指南。方案 B 适用于另建 Pages 站点，在原项目使用该方案会覆盖跳转规则。不要把整个仓库当作静态网站发布。
 
 ## 1. 核对数据库和备份
 

@@ -1,6 +1,6 @@
 # 唐门 · SUGARDOOR
 
-唐门官网，使用原生 HTML、CSS 和 JavaScript，后端运行在 Cloudflare Workers 或 Pages Functions，账号和会话保存在 D1。
+[唐门官网](https://tangmen-website.ccy54185.workers.dev/) 使用 Cloudflare Workers 托管静态资源和 API，账号和会话保存在 D1。生产站点通过 `npm run deploy:worker` 发布。旧 Pages 网址仅负责跳转。
 
 **[部署、升级和管理员设置](LOGIN_DEPLOY.md)** · [登录页预览](docs/login.jpg) · [注册页预览](docs/register.jpg) · [后台预览](docs/admin.jpg)
 
