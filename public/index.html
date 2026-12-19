@@ -73,13 +73,6 @@ body {
   100% { transform: translate(-5vw, 5vh) scale(0.95); }
 }
 
-/* ── 3D场景容器 ──────────────────────────────────────── */
-#scene-3d {
-  transform-style: preserve-3d;
-  transition: transform 0.15s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform;
-}
-
 /* ── 导航栏 ─────────────────────────────────────────── */
 nav {
   position: fixed;
@@ -267,7 +260,7 @@ nav.show { opacity: 1; transform: translateY(0); }
   transition: opacity 1.4s ease 0.6s;
 }
 
-.doors-open ~ .hero-glow { opacity: 1; }
+.doors-open .hero-glow { opacity: 1; }
 
 .hero-content {
   position: relative;
@@ -1049,6 +1042,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
   border-left: 3px solid var(--gold);
 }
 
+.notif-heading { display: flex; align-items: center; }
 .notif-item-header {
   display: flex;
   align-items: center;
@@ -1313,6 +1307,8 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
   box-shadow: 0 0 16px rgba(163, 39, 47, 0.4);
 }
 </style>
+<link rel="stylesheet" href="/effects.css">
+<script type="module" src="/home.js"></script>
 </head>
 <body>
 
@@ -1358,14 +1354,14 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
       <a href="/login" class="nav-cta">登录</a>
     </div>
     <div class="nav-item" id="notifNavItem" style="display:none;">
-      <button type="button" aria-label="通知" id="notifBell" class="notif-bell-btn" onclick="toggleNotifPanel()">
+      <button type="button" aria-label="通知" id="notifBell" class="notif-bell-btn">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
       </button>
       <div class="notif-panel" id="notifPanel">
         <div class="notif-panel-header">
           <span>通知</span>
-          <button onclick="markAllRead()" class="notif-mark-all">全部已读</button>
+          <button class="notif-mark-all">全部已读</button>
         </div>
         <div class="notif-panel-body" id="notifList">
           <div class="notif-empty">暂无通知</div>
@@ -1437,7 +1433,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
     </div>
     <div class="rank-list stagger">
       <div class="rank-section" data-role="门主">
-        <div class="rank-row reveal-up" onclick="toggleMembers(this)">
+        <div class="rank-row reveal-up">
           <div class="rank-tier">TIER<span>壹</span></div>
           <div class="rank-name">门主<small>Sect Leader</small></div>
           <div class="rank-desc">一门之主，唐门的最高象征与最终决策者。定门规、立门风，一言而九鼎。</div>
@@ -1446,7 +1442,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
         <div class="member-list collapsed" data-role="门主"></div>
       </div>
       <div class="rank-section" data-role="唐主">
-        <div class="rank-row reveal-up" onclick="toggleMembers(this)">
+        <div class="rank-row reveal-up">
           <div class="rank-tier">TIER<span>贰</span></div>
           <div class="rank-name">唐主<small>Tang Lord</small></div>
           <div class="rank-desc">与门主并肩而立的另一核心，主掌门内大小事务的实际运转，是唐门真正的定海之人。</div>
@@ -1455,7 +1451,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
         <div class="member-list collapsed" data-role="唐主"></div>
       </div>
       <div class="rank-section" data-role="道官">
-        <div class="rank-row reveal-up" onclick="toggleMembers(this)">
+        <div class="rank-row reveal-up">
           <div class="rank-tier">TIER<span>叁</span></div>
           <div class="rank-name">道官<small>Dao Official</small></div>
           <div class="rank-desc">掌律法、执门规，负责裁定门内是非、调解纷争，是唐门秩序的守门人。</div>
@@ -1464,7 +1460,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
         <div class="member-list collapsed" data-role="道官"></div>
       </div>
       <div class="rank-section" data-role="财政管理人员">
-        <div class="rank-row reveal-up" onclick="toggleMembers(this)">
+        <div class="rank-row reveal-up">
           <div class="rank-tier">TIER<span>肆</span></div>
           <div class="rank-name">财政管理人员<small>Treasury</small></div>
           <div class="rank-desc">掌门内钱粮账目、拍卖会与发布会预算，一分一毫皆入账册，是唐门最不能开玩笑的岗位。</div>
@@ -1473,7 +1469,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
         <div class="member-list collapsed" data-role="财政管理人员"></div>
       </div>
       <div class="rank-section" data-role="长老">
-        <div class="rank-row reveal-up" onclick="toggleMembers(this)">
+        <div class="rank-row reveal-up">
           <div class="rank-tier">TIER<span>伍</span></div>
           <div class="rank-name">长老<small>Elder</small></div>
           <div class="rank-desc">德高望重，见证唐门自宿舍而起的全部往事，遇大事参赞门务、一言定音。</div>
@@ -1482,7 +1478,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
         <div class="member-list collapsed" data-role="长老"></div>
       </div>
       <div class="rank-section" data-role="内门弟子">
-        <div class="rank-row reveal-up" onclick="toggleMembers(this)">
+        <div class="rank-row reveal-up">
           <div class="rank-tier">TIER<span>陆</span></div>
           <div class="rank-name">内门弟子<small>Inner Disciple</small></div>
           <div class="rank-desc">深得门中信任，参与练器阁、拍卖会等核心事务，是唐门日常运转的中坚力量。</div>
@@ -1491,7 +1487,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
         <div class="member-list collapsed" data-role="内门弟子"></div>
       </div>
       <div class="rank-section" data-role="外门弟子">
-        <div class="rank-row reveal-up" onclick="toggleMembers(this)">
+        <div class="rank-row reveal-up">
           <div class="rank-tier">TIER<span>柒</span></div>
           <div class="rank-name">外门弟子<small>Outer Disciple</small></div>
           <div class="rank-desc">初入唐门之人，门外观礼、门内修行，是唐门薪火相传的起点。</div>
@@ -1501,7 +1497,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
       </div>
     </div>
     <div style="text-align:center;margin-top:32px;">
-      <button class="cta-btn" onclick="openRegisterModal()" id="registerBtn" style="display:none;">身份登记</button>
+      <button class="cta-btn" id="registerBtn" style="display:none;">身份登记</button>
     </div>
   </div>
 </section>
@@ -1800,7 +1796,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
           </div>
           <div class="join-actions">
             <a class="cta-btn" href="mailto:ccy20100113@outlook.com?subject=%E7%94%B3%E8%AF%B7%E5%8A%A0%E5%85%A5%E5%94%90%E9%97%A8">写信入门</a>
-            <button class="cta-btn" onclick="openApplyModal()" style="border:none;cursor:pointer;font-family:inherit;">在线申请</button>
+            <button class="cta-btn" id="applyBtn" style="border:none;cursor:pointer;font-family:inherit;">在线申请</button>
             <a class="cta-btn ghost" href="#hierarchy">先看看门派架构</a>
           </div>
         </div>
@@ -1814,495 +1810,6 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
   <div class="f-mark">唐门 &middot; SUGARDOOR</div>
   <div class="f-note">始于宿舍 &middot; 未曾散场</div>
 </footer>
-
-<!-- ═══ JavaScript ═══ -->
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  // ── 开门动画 ──────────────────────────────────────
-  const nav = document.getElementById('nav');
-  const hero = document.getElementById('heroSection');
-
-  window.addEventListener('load', () => {
-    nav.classList.add('show');
-    setTimeout(() => hero.classList.add('doors-open'), 500);
-    setTimeout(() => {
-      document.getElementById('heroContent').classList.add('reveal');
-      document.getElementById('heroScroll').classList.add('reveal');
-    }, 900);
-  });
-
-  // ── 导航栏滚动效果 ────────────────────────────────
-  window.addEventListener('scroll', () => {
-    if (window.scrollY > 100) {
-      nav.style.background = 'rgba(11, 11, 13, 0.92)';
-    } else {
-      nav.style.background = 'rgba(11, 11, 13, 0.6)';
-    }
-  });
-
-  // ── 滚动揭示动画 ──────────────────────────────────
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) entry.target.classList.add('in');
-    });
-  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-
-  document.querySelectorAll('.reveal-up').forEach(el => observer.observe(el));
-
-  // ── 3D视差效果 ────────────────────────────────────
-  const scene3D = document.getElementById('scene-3d');
-
-  if (scene3D) window.addEventListener('mousemove', (e) => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const mouseX = (e.clientX / w) - 0.5;
-    const mouseY = (e.clientY / h) - 0.5;
-
-    const rotateY = mouseX * 12;
-    const rotateX = -mouseY * 8;
-    const translateX = mouseX * -20;
-
-    scene3D.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateX(${translateX}px)`;
-  });
-
-  // 移动端陀螺仪
-  if (scene3D && window.DeviceOrientationEvent) {
-    window.addEventListener('deviceorientation', (event) => {
-      let gamma = event.gamma;
-      let beta = event.beta;
-      if (gamma && beta) {
-        let rY = (gamma / 45) * 10;
-        let rX = ((beta - 45) / 45) * 6;
-        scene3D.style.transform = `rotateX(${rX}deg) rotateY(${rY}deg)`;
-      }
-    });
-  }
-
-  // ── 练器阁 Tabs ───────────────────────────────────
-  const tabBtns = document.querySelectorAll('.tab-btn');
-  const panels = document.querySelectorAll('.tab-panel');
-
-  tabBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      tabBtns.forEach(b => b.classList.remove('active'));
-      panels.forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      document.querySelector(`.tab-panel[data-panel="${btn.dataset.tab}"]`).classList.add('active');
-    });
-  });
-
-  // ── 复制邮箱 ──────────────────────────────────────
-  const copyBtn = document.getElementById('copyBtn');
-  copyBtn.addEventListener('click', async () => {
-    const email = document.getElementById('emailAddr').textContent.trim();
-    try {
-      await navigator.clipboard.writeText(email);
-    } catch (e) {
-      const ta = document.createElement('textarea');
-      ta.value = email;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
-    copyBtn.textContent = '已复制';
-    copyBtn.classList.add('copied');
-    setTimeout(() => {
-      copyBtn.textContent = '复制';
-      copyBtn.classList.remove('copied');
-    }, 1800);
-  });
-
-  // ── 卡片3D倾斜 + 高光追踪 ────────────────────────
-  document.querySelectorAll('.trial-card, .ally-card, .launch-card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const centerX = rect.width / 2;
-      const centerY = rect.height / 2;
-      const rX = ((y - centerY) / centerY) * -5;
-      const rY = ((x - centerX) / centerX) * 5;
-      card.style.transform = `perspective(800px) rotateX(${rX}deg) rotateY(${rY}deg) scale3d(1.01, 1.01, 1.01)`;
-      card.style.transition = 'none';
-    });
-
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
-      card.style.transition = 'transform 0.4s ease';
-    });
-  });
-});
-
-
-  let signedIn = false;
-
-  // ── 通知系统 ──────────────────────────────────────
-  let notifPanelOpen = false;
-  let notifications = [];
-
-  // 切换通知面板
-  function toggleNotifPanel() {
-    const panel = document.getElementById('notifPanel');
-    notifPanelOpen = !notifPanelOpen;
-    if (notifPanelOpen) {
-      panel.classList.add('show');
-      loadNotifications();
-    } else {
-      panel.classList.remove('show');
-    }
-  }
-
-  // 点击外部关闭面板
-  document.addEventListener('click', (e) => {
-    const notifItem = document.getElementById('notifNavItem');
-    if (notifPanelOpen && notifItem && !notifItem.contains(e.target)) {
-      document.getElementById('notifPanel').classList.remove('show');
-      notifPanelOpen = false;
-    }
-  });
-
-  // 加载通知
-  async function loadNotifications() {
-    if (!signedIn) return;
-
-    try {
-      const response = await fetch('/api/notifications');
-      if (response.status === 401) {
-        updateLogin(null);
-        return;
-      }
-      const data = await response.json();
-
-      if (data.success) {
-        notifications = data.notifications;
-        updateNotifBadge(data.unread_count);
-        renderNotifications();
-      }
-    } catch (error) {
-      console.error('加载通知失败:', error);
-    }
-  }
-
-  // 更新未读数量
-  function updateNotifBadge(count) {
-    const badge = document.getElementById('notifBadge');
-    if (count > 0) {
-      badge.textContent = count > 99 ? '99+' : count;
-      badge.style.display = 'flex';
-    } else {
-      badge.style.display = 'none';
-    }
-  }
-
-  // 渲染通知列表
-  function renderNotifications() {
-    const list = document.getElementById('notifList');
-    if (!notifications || notifications.length === 0) {
-      list.innerHTML = '<div class="notif-empty">暂无通知</div>';
-      return;
-    }
-
-    const typeIcons = {
-      'guarantor_request': '🤝',
-      'guarantor_confirmed': '✅',
-      'guarantor_rejected': '❌',
-      'application_submitted': '📝',
-      'application_approved': '🎉',
-      'application_rejected': '❌'
-    };
-
-    const typeClasses = {
-      'guarantor_request': 'guarantor',
-      'guarantor_confirmed': 'status',
-      'guarantor_rejected': 'status',
-      'application_submitted': 'application',
-      'application_approved': 'status',
-      'application_rejected': 'status'
-    };
-
-    list.innerHTML = notifications.map(n => {
-      const icon = typeIcons[n.type] || '📢';
-      const iconClass = typeClasses[n.type] || 'status';
-      const time = formatTime(n.created_at);
-      const isUnread = n.is_read === 0;
-      const showActions = n.type === 'guarantor_request' && isUnread;
-
-      return `
-        <div class="notif-item ${isUnread ? 'unread' : ''}" data-id="${n.id}">
-          <div class="notif-item-header">
-            <div style="display:flex;align-items:center;">
-              <span class="notif-type-icon ${iconClass}">${icon}</span>
-              <span class="notif-item-title">${escapeHtml(n.title)}</span>
-            </div>
-            <span class="notif-item-time">${time}</span>
-          </div>
-          <div class="notif-item-content">${escapeHtml(n.content)}</div>
-          ${showActions ? `
-            <div class="notif-item-actions">
-              <button class="notif-action-btn confirm" onclick="handleGuarantorAction(${n.related_id}, 'confirm', ${n.id})">确认保人</button>
-              <button class="notif-action-btn reject" onclick="handleGuarantorAction(${n.related_id}, 'reject', ${n.id})">拒绝</button>
-            </div>
-          ` : ''}
-        </div>
-      `;
-    }).join('');
-  }
-
-  // 格式化时间
-  function formatTime(dateStr) {
-    const date = new Date(dateStr);
-    const now = new Date();
-    const diff = now - date;
-    const minutes = Math.floor(diff / 60000);
-    const hours = Math.floor(diff / 3600000);
-    const days = Math.floor(diff / 86400000);
-
-    if (minutes < 1) return '刚刚';
-    if (minutes < 60) return `${minutes}分钟前`;
-    if (hours < 24) return `${hours}小时前`;
-    if (days < 7) return `${days}天前`;
-    return date.toLocaleDateString('zh-CN');
-  }
-
-  // 转义HTML
-  function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-  }
-
-  // 标记全部已读
-  async function markAllRead() {
-    if (!signedIn) return;
-
-    try {
-      await fetch('/api/notifications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mark_all: true })
-      });
-      loadNotifications();
-    } catch (error) {
-      console.error('标记已读失败:', error);
-    }
-  }
-
-  // 处理保人操作
-  async function handleGuarantorAction(applicationId, action, notificationId) {
-    if (!signedIn) return;
-
-    try {
-      const response = await fetch('/api/guarantor', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ application_id: applicationId, action })
-      });
-
-      const data = await response.json();
-      if (data.success) {
-        // 标记该通知已读
-        await fetch('/api/notifications', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ notification_id: notificationId })
-        });
-        loadNotifications();
-      } else {
-        alert(data.error || '操作失败');
-      }
-    } catch (error) {
-      alert('操作失败，请重试');
-    }
-  }
-
-  // 打开申请弹窗
-  function openApplyModal() {
-    if (!signedIn) {
-      window.location.href = '/login';
-      return;
-    }
-    document.getElementById('applyModal').classList.add('show');
-  }
-
-  // 关闭申请弹窗
-  function closeApplyModal() {
-    document.getElementById('applyModal').classList.remove('show');
-  }
-
-  // 提交申请
-  async function submitApplication() {
-    if (!signedIn) {
-      window.location.href = '/login';
-      return;
-    }
-
-    const guarantorName = document.getElementById('applyGuarantor').value.trim();
-    const reason = document.getElementById('applyReason').value.trim();
-
-    try {
-      const response = await fetch('/api/applications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ guarantor_name: guarantorName, reason })
-      });
-
-      const data = await response.json();
-      if (data.success) {
-        alert('申请已提交！');
-        closeApplyModal();
-        document.getElementById('applyGuarantor').value = '';
-        document.getElementById('applyReason').value = '';
-        loadNotifications();
-      } else {
-        alert(data.error || '提交失败');
-      }
-    } catch (error) {
-      alert('提交失败，请重试');
-    }
-  }
-
-  // 定期刷新通知（每30秒）
-  setInterval(() => {
-    if (signedIn) loadNotifications();
-  }, 30000);
-
-
-  // ── 成员列表 ──────────────────────────────────────
-  let approvedMembers = [];
-
-  async function loadApprovedMembers() {
-    try {
-      const response = await fetch('/api/members');
-      const data = await response.json();
-      if (data.success) {
-        approvedMembers = data.members;
-        renderMembersByRole();
-      }
-    } catch (error) {
-      console.error('加载成员失败:', error);
-    }
-  }
-
-  function renderMembersByRole() {
-    const roles = ['门主', '唐主', '道官', '财政管理人员', '长老', '内门弟子', '外门弟子'];
-    roles.forEach(role => {
-      const container = document.querySelector('.member-list[data-role="' + role + '"]');
-      const countEl = document.querySelector('.member-count[data-role="' + role + '"]');
-      if (!container) return;
-      const members = approvedMembers.filter(m => m.role === role);
-      if (countEl) countEl.textContent = members.length + '人';
-      if (members.length === 0) {
-        container.innerHTML = '<div class="member-empty">暂无成员</div>';
-        return;
-      }
-      container.innerHTML = members.map(m => {
-        const avatarHtml = /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(m.avatar_url)
-          ? '<img src="' + escapeHtml(m.avatar_url) + '" alt="">'
-          : '<span class="avatar-placeholder">' + escapeHtml(m.nickname.charAt(0)) + '</span>';
-        return '<div class="member-card">' +
-          '<div class="member-avatar">' + avatarHtml + '</div>' +
-          '<div class="member-info">' +
-            '<div class="member-nickname">' + escapeHtml(m.nickname) + '</div>' +
-            (m.title ? '<div class="member-title">' + escapeHtml(m.title) + '</div>' : '') +
-            (m.bio ? '<div class="member-bio">' + escapeHtml(m.bio) + '</div>' : '') +
-          '</div>' +
-        '</div>';
-      }).join('');
-    });
-  }
-
-  function toggleMembers(rankRow) {
-    const section = rankRow.closest('.rank-section');
-    const memberList = section.querySelector('.member-list');
-    const isExpanded = memberList.classList.contains('expanded');
-    if (isExpanded) {
-      memberList.classList.remove('expanded');
-      rankRow.classList.remove('expanded');
-    } else {
-      memberList.classList.add('expanded');
-      rankRow.classList.add('expanded');
-    }
-  }
-
-  // ── 身份登记 ──────────────────────────────────────
-  function openRegisterModal() {
-    if (!signedIn) {
-      window.location.href = '/login';
-      return;
-    }
-    document.getElementById('registerModal').classList.add('show');
-  }
-
-  function closeRegisterModal() {
-    document.getElementById('registerModal').classList.remove('show');
-  }
-
-  async function submitRegistration() {
-    if (!signedIn) {
-      window.location.href = '/login';
-      return;
-    }
-    const role = document.getElementById('registerRole').value;
-    const title = document.getElementById('registerTitle').value.trim();
-    const bio = document.getElementById('registerBio').value.trim();
-
-    try {
-      const response = await fetch('/api/members', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ role, title, bio })
-      });
-      const data = await response.json();
-      if (data.success) {
-        alert('身份登记已提交，等待审批');
-        closeRegisterModal();
-        document.getElementById('registerTitle').value = '';
-        document.getElementById('registerBio').value = '';
-        loadNotifications();
-      } else {
-        alert(data.error || '提交失败');
-      }
-    } catch (error) {
-      alert('提交失败，请重试');
-    }
-  }
-
-  function updateLogin(user) {
-    signedIn = Boolean(user);
-    const link = document.querySelector('#loginNavItem a');
-    link.textContent = user ? user.nickname : '登录';
-    link.title = user ? '我的账号 · ' + user.nickname : '登录或注册';
-    document.getElementById('registerBtn').style.display = signedIn ? 'inline-block' : 'none';
-    document.getElementById('notifNavItem').style.display = signedIn ? 'block' : 'none';
-    if (signedIn) loadNotifications();
-    else {
-      notifications = [];
-      renderNotifications();
-      closeApplyModal();
-      closeRegisterModal();
-    }
-  }
-
-  async function checkLoginStatus() {
-    try {
-      const response = await fetch('/api/auth/me');
-      const data = await response.json();
-      updateLogin(data.user);
-    } catch {
-      updateLogin(null);
-    }
-  }
-
-  document.addEventListener('DOMContentLoaded', () => {
-    loadApprovedMembers();
-    checkLoginStatus();
-  });
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) checkLoginStatus();
-  });
-</script>
-
 
 <!-- 申请弹窗 -->
 <div class="apply-modal-overlay" id="applyModal">
@@ -2318,8 +1825,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <textarea id="applyReason" placeholder="简单介绍一下自己，说说为什么想加入唐门"></textarea>
     </div>
     <div class="apply-btns">
-      <button class="apply-cancel-btn" onclick="closeApplyModal()">取消</button>
-      <button class="apply-submit-btn" onclick="submitApplication()">提交申请</button>
+      <button class="apply-cancel-btn">取消</button>
+      <button class="apply-submit-btn">提交申请</button>
     </div>
   </div>
 </div>
@@ -2349,8 +1856,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <textarea id="registerBio" placeholder="简单介绍一下自己"></textarea>
     </div>
     <div class="register-btns">
-      <button class="register-cancel-btn" onclick="closeRegisterModal()">取消</button>
-      <button class="register-submit-btn" onclick="submitRegistration()">提交登记</button>
+      <button class="register-cancel-btn">取消</button>
+      <button class="register-submit-btn">提交登记</button>
     </div>
   </div>
 </div>

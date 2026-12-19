@@ -105,7 +105,7 @@ input:autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 50px #181715 i
   body:not(.dashboard)::before {
     position: absolute; height: 660px;
     background: linear-gradient(#0808079c, transparent 16%, transparent 30%, #0e0e0d 87%),
-                url('/tangmen.webp') 16% top / auto 560px no-repeat;
+                url('/tangmen-small.webp') 16% top / auto 560px no-repeat;
   }
   .topbar { height: 66px; padding: 0 20px; }
   .brand { font-size: 13px; gap: 8px; }
@@ -113,7 +113,7 @@ input:autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 50px #181715 i
   .back { font-size: 13px; gap: 5px; }
   .verse { display: none; }
   .scene { padding: 182px 16px 28px; justify-content: center; min-height: 0; }
-  .panel { padding: 24px clamp(21px, 6vw, 36px); background-color: #141311cf; }
+  .panel { padding: 24px clamp(21px, 6vw, 36px); background-color: #141311cf; backdrop-filter: none; }
   .panel h1 { margin: 6px 0 16px; font-size: 27px; }
   .ornament svg { height: 22px; }
   .tabs { margin-bottom: 18px; }
@@ -134,4 +134,8 @@ input:autofill { -webkit-text-fill-color: #fff; box-shadow: 0 0 0 50px #181715 i
 @media (max-width: 800px) and (max-height: 760px) {
   .scene { padding-top: 100px; align-items: flex-start; }
   body:not(.dashboard)::before { background-size: auto 420px; background-position: 12% top; }
+}
+@media (prefers-reduced-motion: reduce), (update: slow) {
+  * { transition: none !important; }
+  .panel, dialog::backdrop { backdrop-filter: none; }
 }

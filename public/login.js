@@ -1,4 +1,4 @@
-import { $, api, hidePassword, message } from './account.js';
+import { $, api, takePassword, message } from './account.js';
 
 const form = $('#authForm');
 const password = $('#password');
@@ -13,8 +13,7 @@ function switchMode() {
   $('#registerTab').setAttribute('aria-pressed', registering);
   nickname.placeholder = registering ? '2–20 个字，可用中英文和数字' : '请输入用户名';
   nickname.minLength = registering ? 2 : 1;
-  password.value = '';
-  hidePassword();
+  takePassword();
   password.autocomplete = registering ? 'new-password' : 'current-password';
   password.placeholder = registering ? '设置 8–128 位密码' : '请输入密码';
   password.minLength = registering ? 8 : 1;
@@ -36,15 +35,14 @@ form.addEventListener('submit', async event => {
   submit.disabled = $('#loginTab').disabled = $('#registerTab').disabled = true;
   message('');
   try {
-    const credentials = { nickname: nickname.value.trim(), password: password.value };
     if (registering) {
-      const result = await api('auth/register', { ...credentials, position: $('#position').value.trim() });
+      const result = await api('auth/register', { nickname: nickname.value.trim(), password: takePassword(), position: $('#position').value.trim() });
       history.replaceState(null, '', location.pathname);
       switchMode();
       message(result.status === 'approved' ? '注册已通过，请输入密码登录。' : '申请已提交，请等待管理员审核。通过后即可登录。', true);
       password.focus();
     } else {
-      await api('auth/login', credentials);
+      await api('auth/login', { nickname: nickname.value.trim(), password: takePassword() });
       location.replace('/');
     }
   } catch (error) {
@@ -68,6 +66,7 @@ function showAvatar(url, name) {
 async function checkSession() {
   try {
     const { user } = await api('auth/me');
+    takePassword();
     $('#guest').hidden = true;
     $('#profile').hidden = false;
     $('#title').textContent = user.nickname;

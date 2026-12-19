@@ -38,7 +38,7 @@ async function setup(t, secret = adminPassword) {
     if (setCookie) assert.match(setCookie, /; Path=\/; HttpOnly; SameSite=Strict; Secure/);
     return { ...body, cookie: setCookie?.split(';')[0] };
   }
-  return { db, migrate, request };
+  return { db, migrate, request, mf };
 }
 
 test('manual review, access boundaries, profile approval and immediate revocation', async t => {
@@ -164,4 +164,78 @@ test('expired sessions stop working and excessive admin attempts are limited', a
   await request('admin/login', 429, { password: adminPassword });
   await db.prepare('UPDATE auth_limits SET expires_at = unixepoch() - 1').run();
   await request('admin/login', 200, { password: adminPassword });
+});
+
+test('passwords stay out of responses, session rows and error messages', async t => {
+  const { db, request, mf } = await setup(t);
+  const result = await mf.dispatchFetch('http://site.test/api/auth/register', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(applicant)
+  });
+  assert.equal(result.status, 403);
+  assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM users').first()).n, 0);
+
+  const admin = await request('admin/login', 200, { password: adminPassword });
+  await request('admin/settings', 200, { autoApprove: true }, admin.cookie, 'PUT');
+  const first = await request('auth/register', 201, applicant);
+  await request('auth/register', 201, { ...applicant, nickname: '同一密码' });
+  const hashes = (await db.prepare('SELECT password_hash FROM users').all()).results.map(row => row.password_hash);
+  assert.notEqual(hashes[0], hashes[1]);
+  for (const hash of hashes) assert.match(hash, /^pbkdf2-sha256\$100000\$[a-f0-9]{32}\$[a-f0-9]{64}$/);
+  const member = await request('auth/login', 200, applicant);
+  const profile = await request('auth/me', 200, undefined, member.cookie);
+  const list = await request('admin/accounts', 200, undefined, admin.cookie);
+  const failed = await request('auth/login', 401, { ...applicant, password: adminPassword });
+  const sessionRows = await db.prepare('SELECT * FROM sessions').all();
+  const output = JSON.stringify([admin, first, member, profile, list, failed, sessionRows.results]);
+  for (const value of [adminPassword, applicant.password, ...hashes]) {
+    assert.equal(output.includes(value), false);
+  }
+  for (const { cookie } of [admin, member]) {
+    assert.equal(JSON.stringify(sessionRows.results).includes(cookie.split('=')[1]), false);
+  }
+});
+
+test('homepage summaries omit profile images and messages, and revoked avatars are no longer available', async t => {
+  const { db, request, mf } = await setup(t);
+  const { cookie: admin } = await request('admin/login', 200, { password: adminPassword });
+  await request('admin/settings', 200, { autoApprove: true }, admin, 'PUT');
+  await request('auth/register', 201, applicant);
+  const { cookie } = await request('auth/login', 200, applicant);
+  const avatar = await readFile('public/tangmen-small.webp');
+  const data = 'data:image/webp;base64,' + avatar.toString('base64');
+  await db.prepare('UPDATE users SET avatar_url = ? WHERE id = 1').bind(data).run();
+  await request('members', 201, { role: '外门弟子' }, cookie);
+  const imageUrl = 'https://site.test/api/members/avatar?id=1';
+  assert.equal((await mf.dispatchFetch(imageUrl)).status, 404);
+  await request('members', 200, { registration_id: 1, action: 'approve' }, admin, 'PUT');
+  const summary = await request('auth/me?summary=1', 200, undefined, cookie);
+  assert.deepEqual(summary.user, { nickname: applicant.nickname });
+  const badge = await request('notifications?summary=1', 200, undefined, cookie);
+  assert.equal(badge.unread_count, 2);
+  assert.equal(badge.notifications, undefined);
+  const list = await request('members', 200);
+  assert.equal(list.members[0].avatar_url, '/api/members/avatar?id=1');
+  const image = await mf.dispatchFetch(imageUrl);
+  assert.equal(image.headers.get('Content-Type'), 'image/webp');
+  assert.deepEqual(Buffer.from(await image.arrayBuffer()), avatar);
+  await request('admin/accounts', 200, { id: 1, action: 'revoke' }, admin);
+  assert.equal((await mf.dispatchFetch(imageUrl)).status, 404);
+});
+
+test('public entry points use local scripts without embedded credentials or browser storage', async () => {
+  for (const file of await readdir('public')) {
+    if (!/\.(html|js)$/.test(file)) continue;
+    const source = await readFile('public/' + file, 'utf8');
+    assert.doesNotMatch(source, /ADMIN_PASSWORD|JWT_SECRET|password_hash|localStorage|sessionStorage|indexedDB|document\.cookie/i, file);
+    if (file.endsWith('.html')) {
+      for (const tag of source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+        assert.match(tag[1], /src="\/[\w.-]+\.js"/, file);
+        assert.equal(tag[2].trim(), '', file);
+      }
+      assert.doesNotMatch(source, /\son(click|error|load|submit)\s*=/i, file);
+    }
+  }
+  const headers = await readFile('public/_headers', 'utf8');
+  assert.match(headers, /script-src 'self';/);
+  assert.match(headers, /form-action 'none'/);
 });

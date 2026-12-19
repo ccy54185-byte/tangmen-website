@@ -1,4 +1,4 @@
-import { $, api, hidePassword, message } from './account.js';
+import { $, api, takePassword, message } from './account.js';
 
 const statuses = { '': '全部', pending: '待审核', approved: '已通过', rejected: '已拒绝', revoked: '已注销' };
 const actions = { approve: '通过', reject: '拒绝', revoke: '注销' };
@@ -9,6 +9,7 @@ let page = 1;
 let requestId = 0;
 
 function setDashboard(visible) {
+  if (visible) takePassword();
   document.body.classList.toggle('dashboard', visible);
   $('#desk').hidden = $('#signOut').hidden = !visible;
   $('#lock').hidden = visible;
@@ -194,9 +195,7 @@ $('#adminForm').onsubmit = async event => {
   submit.disabled = true;
   message('');
   try {
-    await api('admin/login', { password: $('#password').value });
-    $('#password').value = '';
-    hidePassword();
+    await api('admin/login', { password: takePassword() });
     await load();
   } catch (error) {
     handleError(error);
@@ -235,5 +234,6 @@ $('#search').oninput = () => {
 $('#previous').onclick = () => { page--; load(); };
 $('#next').onclick = () => { page++; load(); };
 $('#refresh').onclick = () => { message(''); load(); };
+window.addEventListener('pagehide', () => setDashboard(false));
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 load(true);

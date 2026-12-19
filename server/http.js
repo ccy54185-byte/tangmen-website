@@ -22,9 +22,17 @@ export function field(value, label, max, required = false) {
   return text.trim();
 }
 
-export async function readBody(request) {
+export function checkTransport(request, url) {
+  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  check(url.protocol === 'https:' || local, '请使用 HTTPS 访问本站', 403);
+  if (request.method === 'GET') return;
   const origin = request.headers.get('Origin');
-  check(!origin || origin === new URL(request.url).origin, '请在本站提交', 403);
+  check(!origin || origin === url.origin, '请在本站提交', 403);
+  const site = request.headers.get('Sec-Fetch-Site');
+  check(!site || site === 'same-origin' || site === 'none', '请在本站提交', 403);
+}
+
+export async function readBody(request) {
   const type = request.headers.get('Content-Type')?.split(';')[0].toLowerCase();
   check(type === 'application/json', '请提交 JSON 数据', 415);
   check(Number(request.headers.get('Content-Length')) <= 16384, '提交内容过长', 413);

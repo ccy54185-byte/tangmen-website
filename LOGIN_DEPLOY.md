@@ -33,7 +33,7 @@ npx wrangler d1 execute DB --remote --file=schema.sql
 
 ### A. 使用 Cloudflare Workers
 
-配置文件为 `wrangler.worker.toml`，静态文件来自 `public/`，其余代码由 Wrangler 打包。首次发布执行以下命令。
+配置文件为 `wrangler.worker.toml`，静态文件来自 `public/`。下方发布命令会自动构建本站使用的 3D 脚本，后端代码由 Wrangler 打包。首次发布执行以下命令。
 
 ```sh
 npm run deploy:worker
@@ -44,7 +44,7 @@ npx wrangler secret put ADMIN_PASSWORD --config wrangler.worker.toml
 
 ### B. 沿用 Cloudflare Pages
 
-使用 `wrangler.toml` 和仓库根目录下的 `functions/`，无需前端构建命令。
+使用 `wrangler.toml` 和仓库根目录下的 `functions/`，构建命令设为 `npm run build`，以便将 3D 页面的脚本打包到本站。
 
 1. 在 Workers & Pages 中打开现有 Pages 项目，或连接 GitHub 仓库新建 Pages 项目。项目根目录设为仓库根目录，构建输出目录设为 `public`。
 2. 核对 D1 绑定名 `DB` 和目标数据库。在生产环境添加加密的 `ADMIN_PASSWORD`，保存并重新部署。预览环境应使用独立的测试数据库和密码。
@@ -52,6 +52,7 @@ npx wrangler secret put ADMIN_PASSWORD --config wrangler.worker.toml
 
 ```sh
 npx wrangler pages secret put ADMIN_PASSWORD --project-name tangmen-website
+npm run build
 npx wrangler pages deploy public --project-name tangmen-website --branch main
 ```
 
@@ -66,6 +67,8 @@ npx wrangler pages deploy public --project-name tangmen-website --branch main
 
 ### 安全与维护
 
+- 在 Cloudflare 自定义域名的 SSL/TLS 设置中开启 **Always Use HTTPS**。除本地回环地址外，API 会拒绝 HTTP 请求。网站使用 HSTS 和内容安全策略，页面脚本只允许从本站加载。请保留静态目录中的 `_headers` 文件，避免额外注入脚本。
+- 管理员密码仅设置在 Cloudflare Secret 中。网站在请求发出前清空密码输入框，不把密码或会话写入 Web Storage。浏览器的密码管理器独立工作，使用公共设备时请不要选择保存密码。不要在日志或跟踪工具中记录请求体、Cookie 或密钥。
 - 密码使用 Web Crypto PBKDF2-SHA256、每账号独立随机盐和 100,000 次迭代。后台和接口不返回密码或哈希。不要把密钥写进 HTML、Wrangler 配置或提交记录。
 - 会员会话 7 天，后台会话 1 小时。会话使用 HttpOnly、SameSite=Strict Cookie，HTTPS 下启用 Secure。生产站点请始终使用 HTTPS，前端和 API 使用同一域名。
 - 每个来源 IP 每 5 分钟分别允许 10 次注册、20 次会员登录、8 次管理员登录，含成功请求。若出现 429 响应，请等待限流窗口结束。

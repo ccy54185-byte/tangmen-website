@@ -7,9 +7,13 @@ function notify(db, id, type, title, content, relatedId) {
     VALUES (?, ?, ?, ?, ?)`).bind(id, type, title, content, relatedId);
 }
 
-export async function notifications({ db, user }) {
+export async function notifications({ db, user, url }) {
+  const unread = db.prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0').bind(user.id);
+  if (url.searchParams.get('summary') === '1') {
+    return json({ unread_count: await unread.first('n') });
+  }
   const [count, list] = await db.batch([
-    db.prepare('SELECT COUNT(*) AS n FROM notifications WHERE user_id = ? AND is_read = 0').bind(user.id),
+    unread,
     db.prepare('SELECT * FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 50').bind(user.id)
   ]);
   return json({ unread_count: count.results[0].n, notifications: list.results });
@@ -87,11 +91,31 @@ export async function registerMember({ db, user, body }) {
   return json({}, 201);
 }
 
+// The directory never includes large base64 images. Only a published profile can serve an avatar.
+const published = `FROM member_registrations m JOIN users u ON m.user_id = u.id
+  JOIN account_reviews r ON r.user_id = u.id WHERE r.status = 'approved' AND m.status = 'approved'`;
+
 export async function directory({ db }) {
-  const list = await db.prepare(`SELECT m.nickname, m.role, m.title, m.bio, u.avatar_url, m.created_at
-    FROM member_registrations m JOIN users u ON m.user_id = u.id JOIN account_reviews r ON r.user_id = u.id
-    WHERE r.status = 'approved' AND m.status = 'approved' ORDER BY m.id`).all();
+  const list = await db.prepare(`SELECT m.nickname, m.role, m.title, m.bio, m.created_at,
+    CASE WHEN u.avatar_url != '' THEN '/api/members/avatar?id=' || m.id ELSE '' END AS avatar_url
+    ${published} ORDER BY m.id`).all();
   return json({ members: list.results });
+}
+
+export async function memberAvatar({ db, url }) {
+  const id = Number(url.searchParams.get('id'));
+  check(Number.isSafeInteger(id) && id > 0, '无效的头像编号');
+  const row = await db.prepare(`SELECT u.avatar_url ${published} AND m.id = ?`).bind(id).first();
+  const data = row?.avatar_url || '';
+  const match = /^data:(image\/(?:jpeg|png|gif|webp));base64,/.exec(data);
+  check(match, '无头像', 404);
+  const bytes = Uint8Array.fromBase64(data.slice(match[0].length));
+  return new Response(bytes, { headers: {
+    'Content-Type': match[1],
+    'Content-Security-Policy': "default-src 'none'; sandbox",
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'no-store'
+  } });
 }
 
 // Joining the group and publishing a profile are independent from getting login access.

@@ -1,6 +1,7 @@
 import { check, json } from './http.js';
 
-export async function profile({ db, user }) {
+export async function profile({ db, user, url }) {
+  if (url.searchParams.get('summary') === '1') return json({ user: { nickname: user.nickname } });
   const row = await db.prepare('SELECT avatar_url FROM users WHERE id = ?').bind(user.id).first();
   return json({ user: { ...user, avatar_url: row.avatar_url } });
 }

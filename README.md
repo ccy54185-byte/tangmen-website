@@ -25,8 +25,14 @@ npm run db:local
 npm run dev:worker
 ```
 
-按终端显示的地址打开网页。运行 `npm run dev` 可测试 Pages 入口。运行 `npm test` 会启动隔离的 Miniflare 测试数据库，不连接线上 D1。
+按终端显示的地址打开网页。运行 `npm run dev` 可测试 Pages 入口。两种开发命令和 `npm run deploy:worker` 都会自动构建粒子脚本。使用 Pages 时请设置构建命令 `npm run build`、输出目录 `public`。运行 `npm test` 会启动隔离的 Miniflare 测试数据库，不连接线上 D1。
 
 - `public/` 是唯一的静态发布目录。
 - `server/worker.js` 提供 API 入口，`functions/api/[[path]].js` 复用相同逻辑。
 - `schema.sql` 支持新建数据库和从原版升级。上线前请先备份已有数据库。
+
+## 低性能设备
+
+首页、火莲页和 3D 页会根据设备提供的 CPU、内存、触摸、节流和减少动态效果等信号选择轻量模式。轻量模式跳过持续动画和背景模糊，直接显示正文。`/tangmen-ultimate` 在轻量模式下不加载 Three.js，可在页面右下角手动选择画质。高画质渲染在首屏滚出视野或切换标签页时暂停。
+
+首页接近成员区才请求名册，展开分组后才加载头像。通知面板关闭时仅刷新未读数，页面不可见时暂停轮询。

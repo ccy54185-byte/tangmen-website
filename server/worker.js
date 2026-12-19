@@ -1,4 +1,4 @@
-import { check, HttpError, json, readBody } from './http.js';
+import { check, checkTransport, HttpError, json, readBody } from './http.js';
 import { login, register, adminLogin, logout, requireMember, requireAdmin } from './auth.js';
 import { accounts, reviewAccount, setPolicy } from './admin.js';
 import { profile, avatar } from './profile.js';
@@ -21,6 +21,7 @@ const routes = new Map([
   ['POST /api/applications', ['member', community.apply]],
   ['GET /api/guarantor', ['member', community.guarantorRequests]],
   ['POST /api/guarantor', ['member', community.guarantee]],
+  ['GET /api/members/avatar', ['public', community.memberAvatar]],
   ['GET /api/members', ['public', community.directory]],
   ['POST /api/members', ['member', community.registerMember]],
   ['GET /api/members?status=pending', ['admin', community.pendingMembers]],
@@ -32,6 +33,7 @@ const routes = new Map([
 export async function api(request, env) {
   try {
     const url = new URL(request.url);
+    checkTransport(request, url);
     let route = request.method + ' ' + url.pathname;
     if (['GET /api/members', 'GET /api/applications'].includes(route) && url.searchParams.get('status') === 'pending') {
       route += '?status=pending';
@@ -45,7 +47,8 @@ export async function api(request, env) {
     return await handler(ctx);
   } catch (error) {
     if (error instanceof HttpError) return json({ error: error.message }, error.status);
-    console.error('API failure', request.method, new URL(request.url).pathname, error.name, error.message);
+    // Never log request bodies, cookies or raw exceptions from the database.
+    console.error('API failure', request.method, new URL(request.url).pathname, error.name);
     return json({ error: '服务暂时不可用，请稍后重试' }, 500);
   }
 }

@@ -84,7 +84,7 @@ body {
 .scroll-progress {
   position: fixed; top: 60px; left: 0; height: 2px; z-index: 999;
   background: linear-gradient(90deg, var(--fire), var(--fire-orange), var(--fire-gold));
-  width: 0%; transition: width 0.1s linear;
+  width: 100%; transform-origin: left; transform: scaleX(0);
 }
 
 /* ── Hero ────────────────────────────────────────────── */
@@ -373,12 +373,12 @@ body {
 }
 .formation-ring.visible { opacity: 1; }
 
-.formation-ring:nth-child(1) { width: 120px; height: 120px; }
-.formation-ring:nth-child(2) { width: 220px; height: 220px; transition-delay: 0.1s; }
-.formation-ring:nth-child(3) { width: 320px; height: 320px; transition-delay: 0.2s; }
-.formation-ring:nth-child(4) { width: 420px; height: 420px; transition-delay: 0.3s; }
-.formation-ring:nth-child(5) { width: 520px; height: 520px; transition-delay: 0.4s; }
-.formation-ring:nth-child(6) { width: 600px; height: 600px; transition-delay: 0.5s; }
+.formation-ring:nth-child(1) { width: 20%; height: 20%; }
+.formation-ring:nth-child(2) { width: 37%; height: 37%; transition-delay: 0.1s; }
+.formation-ring:nth-child(3) { width: 53%; height: 53%; transition-delay: 0.2s; }
+.formation-ring:nth-child(4) { width: 70%; height: 70%; transition-delay: 0.3s; }
+.formation-ring:nth-child(5) { width: 87%; height: 87%; transition-delay: 0.4s; }
+.formation-ring:nth-child(6) { width: 100%; height: 100%; transition-delay: 0.5s; }
 
 .formation-core {
   position: absolute; top: 50%; left: 50%;
@@ -664,6 +664,8 @@ footer a { color: var(--fire); text-decoration: none; }
   .stats-grid { grid-template-columns: 1fr 1fr; gap: 16px; }
 }
 </style>
+<link rel="stylesheet" href="/effects.css">
+<script type="module" src="/effects.js"></script>
 </head>
 <body>
 
@@ -1046,112 +1048,6 @@ footer a { color: var(--fire); text-decoration: none; }
   <p><a href="index.html">唐门主页</a> &middot; <a href="mailto:ccy20100113@outlook.com">联系我们</a></p>
 </footer>
 
-<script>
-document.addEventListener('DOMContentLoaded', () => {
 
-  // ═══ 滚动进度条 ═══
-  const progressBar = document.getElementById('scrollProgress');
-  window.addEventListener('scroll', () => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    progressBar.style.width = (scrollTop / docHeight * 100) + '%';
-  });
-
-  // ═══ 导航栏 ═══
-  const nav = document.getElementById('nav');
-  window.addEventListener('scroll', () => {
-    nav.classList.toggle('scrolled', window.scrollY > 80);
-  });
-
-  // ═══ 滚动揭示 ═══
-  const srObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-      }
-    });
-  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
-
-  document.querySelectorAll('.sr, .weapon-svg, .formation-ring, .formation-node, .power-glyph, .power-stage-num, .power-stage-title, .power-stage-desc, .power-stage-spec, .compare-item, .tech-card').forEach(el => srObserver.observe(el));
-
-  // ═══ 数字计数器 ═══
-  const counterObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const el = entry.target;
-        const target = parseFloat(el.dataset.target);
-        const decimals = parseInt(el.dataset.decimals) || 0;
-        let current = 0;
-        const duration = 1500;
-        const start = performance.now();
-
-        function update(now) {
-          const elapsed = now - start;
-          const progress = Math.min(elapsed / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          current = target * eased;
-          el.textContent = current.toFixed(decimals);
-          if (progress < 1) requestAnimationFrame(update);
-        }
-        requestAnimationFrame(update);
-        counterObserver.unobserve(el);
-      }
-    });
-  }, { threshold: 0.5 });
-
-  document.querySelectorAll('.counter').forEach(el => counterObserver.observe(el));
-
-  // ═══ 统计条动画 ═══
-  const barObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('active');
-      }
-    });
-  }, { threshold: 0.5 });
-
-  document.querySelectorAll('.stat-bar').forEach(el => barObserver.observe(el));
-
-  // ═══ 武器数据条动画 ═══
-  const weaponBarObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        const fill = entry.target.querySelector('.weapon-bar-fill');
-        if (fill) {
-          fill.style.width = fill.dataset.width + '%';
-          fill.classList.add('active');
-        }
-      }
-    });
-  }, { threshold: 0.3 });
-
-  document.querySelectorAll('.weapon-stat').forEach(el => weaponBarObserver.observe(el));
-
-  // ═══ 对比条动画 ═══
-  const compareObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.querySelectorAll('.compare-bar-fill').forEach(fill => {
-          setTimeout(() => {
-            fill.style.width = fill.dataset.width + '%';
-            fill.classList.add('active');
-          }, 200);
-        });
-      }
-    });
-  }, { threshold: 0.2 });
-
-  document.querySelectorAll('.compare-item').forEach(el => compareObserver.observe(el));
-
-  // ═══ 平滑滚动 ═══
-  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-    anchor.addEventListener('click', function(e) {
-      e.preventDefault();
-      const target = document.querySelector(this.getAttribute('href'));
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
-});
-</script>
 </body>
 </html>

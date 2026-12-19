@@ -1,9 +1,10 @@
 export const $ = selector => document.querySelector(selector);
 
 export async function api(path, data, method = data ? 'POST' : 'GET') {
+  if (!window.isSecureContext) throw new Error('请使用 HTTPS 访问本站');
   const upload = data instanceof FormData;
   const response = await fetch('/api/' + path, {
-    method,
+    method, cache: 'no-store', mode: 'same-origin', redirect: 'error',
     headers: upload ? { 'X-Upload': 'avatar' } : { 'Content-Type': 'application/json' },
     body: upload ? data : JSON.stringify(data)
   }).catch(() => null);
@@ -22,7 +23,7 @@ export function message(text, success = false) {
   box.textContent = text;
 }
 
-export function hidePassword() {
+function hidePassword() {
   $('#password').type = 'password';
   $('.eye').setAttribute('aria-label', '显示密码');
   $('.eye use').setAttribute('href', '/icons.svg#eye');
@@ -34,3 +35,13 @@ $('.eye').addEventListener('click', () => {
   $('.eye').setAttribute('aria-label', '隐藏密码');
   $('.eye use').setAttribute('href', '/icons.svg#hide');
 });
+
+// Clear the field before waiting on the network, including failed and cancelled requests.
+export function takePassword() {
+  const value = $('#password').value;
+  $('#password').value = '';
+  hidePassword();
+  return value;
+}
+
+window.addEventListener('pagehide', () => { takePassword(); });
