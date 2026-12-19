@@ -1,5 +1,10 @@
 import { lite } from './effects.js';
 
+// Preserve bookmarks to the former inline fire lotus chapters.
+if (['#deconstruct', '#formation', '#power', '#compare', '#tech'].includes(location.hash)) {
+  location.replace('/firelotus' + location.hash);
+}
+
 const buttons = document.querySelectorAll('.quality-btn');
 const canvas = document.getElementById('threeCanvas');
 const hud = document.getElementById('gpuHud');
@@ -79,7 +84,7 @@ if (!lite && matchMedia('(hover: hover)').matches) {
   }
   document.addEventListener('mousemove', event => {
     if (desired === 'lite') return;
-    const card = event.target.closest('.lg-card, .trial-card, .ally-card, .launch-card, .tech-card, .hero-btn, .cta-btn, .nav-cta, .tab-btn, .quality-btn');
+    const card = event.target.closest('.lg-card, .trial-card, .ally-card, .hero-btn, .cta-btn, .nav-cta, .tab-btn, .quality-btn');
     if (!card) return;
     const bounds = card.getBoundingClientRect();
     card.style.setProperty('--lg-x', (event.clientX - bounds.left) / bounds.width * 100 + '%');

@@ -1,0 +1,64 @@
+@font-face {
+  font-family: "Tangmen Song";
+  src: url("/products/song.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+#launch { background: #000; padding-block: clamp(88px, 9vw, 135px); }
+#launch a { text-decoration: none; color: #f9f4ea; }
+#launch :is(h2, h3) { font-family: "Tangmen Song", "Songti SC", SimSun, serif; line-height: 1.35; }
+#launch img { width: 100%; height: auto; display: block; mix-blend-mode: screen; }
+#launch .premiere {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 42% 58%;
+  scroll-margin-top: 90px;
+  background: radial-gradient(ellipse closest-side at 71% 50%, #2a0d05, transparent);
+}
+.premiere > div { padding-left: 10%; }
+.premiere p { color: #e9c796; font-size: 13px; letter-spacing: .22em; }
+.premiere h2 { font-size: clamp(48px, 6vw, 86px); margin: .2em 0; }
+.premiere span { color: #c7c2bb; font-size: clamp(16px, 1.35vw, 21px); letter-spacing: .08em; }
+.premiere b {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  color: #1b1005;
+  background: #efc997;
+  width: max-content;
+  margin-top: 38px;
+  border-radius: 30px;
+  padding: 11px 24px;
+  font-size: 14px;
+}
+.premiere svg { width: 19px; height: 19px; stroke: currentColor; stroke-width: 1.8; fill: none; }
+.premiere img { mask-image: radial-gradient(ellipse 82% 72% at 50% 32%, #000 79%, transparent 94%); }
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: clamp(40px, 5vw, 76px);
+  padding-top: clamp(32px, 4vw, 60px);
+  border-top: 1px solid #ffffff26;
+  text-align: center;
+}
+.lineup a { padding-inline: 8%; }
+.lineup a + a { border-left: 1px solid #ffffff1c; }
+.lineup h3 { font-size: clamp(20px, 1.8vw, 27px); margin: 20px 0 8px; }
+.lineup span { font-size: 13px; color: #afafaf; }
+.lineup a:last-child img { mask-image: linear-gradient(to left, transparent, black 18%); }
+@media (hover:hover) {
+  #launch a:hover { color: #efc997; }
+  #launch a:hover b { background: #fff1d6; }
+  .lineup img { transition: transform .5s cubic-bezier(.2,.7,.3,1); }
+  .lineup a:hover img { transform: translateY(-7px); }
+}
+@media (max-width: 740px) {
+  #launch .premiere { display: flex; flex-direction: column; gap: 25px; background: radial-gradient(ellipse at 50% 72%, #220b04, transparent 60%); }
+  .premiere > div { padding: 0; text-align: center; }
+  .premiere b { margin: 26px auto 0; }
+  .lineup { grid-template-columns: repeat(2, 1fr); gap: 38px 0; }
+  .lineup a:nth-child(odd) { border-left: 0; }
+  .lineup h3 { margin: 14px 0 5px; }
+  .lineup span { font-size: 12px; }
+}

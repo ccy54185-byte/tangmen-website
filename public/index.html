@@ -603,52 +603,6 @@ p.lead {
 .lot .price small { font-family: 'SF Mono', monospace; font-size: 9px; color: var(--muted); font-weight: 400; }
 .lot .status { font-family: 'SF Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--jade); }
 
-/* ── 发布会 ──────────────────────────────────────────── */
-.launch-hero {
-  padding: 52px 40px;
-  border: 1px solid rgba(201, 162, 39, 0.14);
-  border-radius: 16px;
-  margin-bottom: 24px;
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, rgba(201, 162, 39, 0.06), transparent 60%);
-}
-
-.launch-hero .tag {
-  font-family: 'SF Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 2px;
-  color: var(--gold);
-  margin-bottom: 16px;
-  display: block;
-}
-
-.launch-hero h3 { font-weight: 800; font-size: clamp(26px, 3.2vw, 42px); margin-bottom: 14px; letter-spacing: 0.5px; }
-.launch-hero p { color: var(--muted); font-size: 15px; line-height: 1.8; max-width: 540px; font-weight: 300; }
-
-.launch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 18px; }
-
-.launch-card {
-  border: 1px solid rgba(201, 162, 39, 0.12);
-  border-radius: 14px;
-  padding: 30px 24px;
-  transition: border-color 0.3s, transform 0.3s;
-}
-
-.launch-card:hover { border-color: var(--gold); transform: translateY(-4px); }
-
-.launch-card .spec {
-  font-family: 'SF Mono', monospace;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  color: var(--muted-dark);
-  margin-bottom: 12px;
-  text-transform: uppercase;
-}
-
-.launch-card h4 { font-weight: 700; font-size: 18px; margin-bottom: 10px; }
-.launch-card p { font-size: 13px; line-height: 1.75; color: var(--muted); font-weight: 300; }
-
 /* ── 门规 ────────────────────────────────────────────── */
 .tenet-grid {
   display: grid;
@@ -882,14 +836,13 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
 
 /* ── 响应式 ──────────────────────────────────────────── */
 @media (max-width: 980px) {
-  .nav-links > .nav-item:not(#loginNavItem):not(#notifNavItem) { display: none; }
+  .nav-links > .nav-item:not(#loginNavItem):not(#notifNavItem):not(#newItems) { display: none; }
   nav { padding: 0 18px; }
   .nav-mark { font-size: 14px; }
   .origin-grid { grid-template-columns: 1fr; gap: 50px; }
   .rank-row { grid-template-columns: 1fr; gap: 8px; padding: 24px 12px; }
   .tab-panel.active { grid-template-columns: repeat(2, 1fr); }
   .auction-grid { grid-template-columns: repeat(2, 1fr); }
-  .launch-grid { grid-template-columns: 1fr; }
   .tenet-grid { grid-template-columns: repeat(2, 1fr); }
   .alliance-grid { grid-template-columns: 1fr; }
   .join-wrap { grid-template-columns: 1fr; gap: 50px; }
@@ -1295,19 +1248,21 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
   .register-modal { width: 95%; padding: 24px; }
 }
 
-/* ── 购买新品按钮 ──────────────────────────────────── */
-.nav-cta-fire {
-  border-color: var(--cinnabar) !important;
-  color: var(--cinnabar) !important;
-  background: rgba(163, 39, 47, 0.08);
+.nav-item .nav-cta-fire {
+  border-color: #e9c79685 !important;
+  color: #e9c796 !important;
+  gap: 0;
 }
-.nav-cta-fire:hover {
-  background: var(--cinnabar) !important;
-  color: #fff !important;
-  box-shadow: 0 0 16px rgba(163, 39, 47, 0.4);
+.nav-item .nav-cta-fire:hover { color: #181108 !important; background: #e9c796 !important; }
+@media (max-width: 540px) {
+  #newItems span, .system-status { display: none; }
+  #newItems { margin-right: 7px; }
+  #loginNavItem a { max-width: 20vw; }
+  nav { padding-inline: 12px; }
 }
 </style>
 <link rel="stylesheet" href="/effects.css">
+<link rel="stylesheet" href="/collection.css">
 <script type="module" src="/home.js"></script>
 </head>
 <body>
@@ -1348,7 +1303,7 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
     </div>
     <div class="nav-item"><a href="#alliance">江湖联盟</a></div>
     <div class="nav-item"><a href="#trial">晋升试炼</a></div>
-    <div class="nav-item"><a href="firelotus.html" class="nav-cta nav-cta-fire">购买新品</a></div>
+    <div class="nav-item" id="newItems"><a href="/firelotus" class="nav-cta nav-cta-fire">新品<span>展厅</span></a></div>
     <div class="nav-item"><a href="#join" class="nav-cta">加入唐门</a></div>
     <div class="nav-item" id="loginNavItem">
       <a href="/login" class="nav-cta">登录</a>
@@ -1597,38 +1552,34 @@ footer .f-note { font-family: 'SF Mono', monospace; font-size: 10px; letter-spac
 </section>
 
 <!-- ═══ 新品发布会 ═══ -->
-<section class="section-dark" id="launch">
+<section id="launch" aria-label="新品发布会">
   <div class="max">
-    <div class="eyebrow reveal-up"><span class="seal-tick"></span>年度盛事 &middot; THE LAUNCH</div>
-    <h2 class="h-serif reveal-up" style="max-width: 560px;">新品发布会</h2>
-    <p class="lead reveal-up" style="margin-bottom: 50px;">唐门每年举办一次发布会，向全门公布练器阁的最新出品，与本年的门务新政。</p>
-
-    <div class="launch-hero reveal-up">
-      <span class="tag">本年度主题发布 &middot; MAIN KEYNOTE</span>
-      <h3>唐门认证 &middot; 至尊夜聊丹</h3>
-      <p>历时数月打磨，练器阁丹药阁年度压轴之作。一颗下肚，深夜话题不断，社恐当场破防——唐门弟子人均必备。</p>
-    </div>
-
-    <div class="launch-grid stagger">
-      <div class="launch-card reveal-up">
-        <div class="spec">发布 &middot; 秘籍阁</div>
-        <h4>《整活九式》修订版</h4>
-        <p>补齐三年来的实战案例，新增「线上整活」专章，内门弟子优先领取。</p>
+    <a class="premiere reveal-up" id="firelotus" href="/firelotus">
+      <div>
+        <p>练器阁 &nbsp; / &nbsp; 新品发布会</p>
+        <h2>唐门火莲</h2>
+        <span>九转焚天，尽藏一朵莲。</span>
+        <b>探索火莲 <svg aria-hidden="true"><use href="/icons.svg#arrow"/></svg></b>
       </div>
-      <div class="launch-card reveal-up">
-        <div class="spec">发布 &middot; 阵法苑</div>
-        <h4>年度聚首阵 2.0</h4>
-        <p>支持跨城联动，无论门人身在何处，皆可一阵接入年度聚首。</p>
-      </div>
-      <div class="launch-card reveal-up">
-        <div class="spec">发布 &middot; 门务处</div>
-        <h4>门规释义 &middot; 有声版</h4>
-        <p>道官亲自录制，四条门规逐字讲解，外门弟子入门第一课。</p>
-      </div>
-    </div>
-
-    <div style="text-align: center; margin-top: 48px;">
-      <a href="firelotus.html" class="cta-btn reveal-up">唐门火莲发布会 &rarr;</a>
+      <img src="/products/lotus-small.webp" alt="" width="800" height="533" loading="lazy" decoding="async">
+    </a>
+    <div class="lineup reveal-up">
+      <a href="/firelotus?item=night">
+        <img src="/products/night-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>至尊夜聊丹</h3><span>丹药阁 · 夜话系列</span>
+      </a>
+      <a href="/firelotus?item=manual">
+        <img src="/products/manual-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>整活九式</h3><span>秘籍阁 · 修订版</span>
+      </a>
+      <a href="/firelotus?item=orbit">
+        <img src="/products/orbit-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>聚首阵</h3><span>阵法苑 · 年度版 2.0</span>
+      </a>
+      <a href="/firelotus?item=echo">
+        <img src="/products/echo-thumb.webp" alt="" width="360" height="240" loading="lazy" decoding="async">
+        <h3>门规释义</h3><span>门务处 · 有声版</span>
+      </a>
     </div>
   </div>
 </section>
